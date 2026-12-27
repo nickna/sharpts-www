@@ -67,18 +67,21 @@ values through the shared formatter; positional tokens are not supported. Run
 
 ## Run checks
 
-For the ordinary contributor gate:
+The contributor checks run on a fresh checkout with the pinned submodule and PowerShell 7 installed.
 
 ```bash
+npm ci
 npm run verify
 ```
 
-For server, generator, localization, CSS, or worker changes, build first and run
-the generated-site checks:
+For server, generator, localization, CSS, or worker changes, also check the
+published HTML and browser assets together in the same compiled bundle.
 
 ```bash
 npm run build:self-host -- --configuration Debug
 npm run test:generated
+npm run test:browser-bundle
+npx playwright install --only-shell chromium
 npm run test:e2e
 ```
 
@@ -107,7 +110,12 @@ evidence, regenerate the site, and run every required check with one command:
 Pass `-Latest` to fetch SharpTS `main`, or `-Tag v1.0.12` to select a release.
 After all checks pass, the script offers to create a branch, commit only the
 workflow-owned files, push it, and open a GitHub pull request. `-Publish` accepts
-that offer non-interactively; `-NoPublish` keeps the results as local changes.
+that offer non-interactively. `-NoPublish` keeps the results as local changes.
+
+Publishing requires a clean checkout at the fetched base revision. The
+workflow rechecks the website inputs before branching and checks the final
+diff before pushing. Use `-NoPublish` for local runs with pending changes or with
+`-SkipVerification`.
 
 The canonical evidence belongs to this repository at
 `benchmarks/cross-runtime/snapshots/latest.json`, so publication requires one

@@ -233,11 +233,23 @@ function Resolve-SelectedSource {
     }
 }
 
+function Test-WebsiteInputsClean {
+    param([string]$Git, [string]$RepositoryRoot, [string[]]$ManagedPaths)
+
+    # Ignore only the outputs this workflow owns. An untracked stylesheet can
+    # change every page hash just as easily as an edit to a tracked template.
+    $exclude = @($ManagedPaths | ForEach-Object { ":(exclude)$_" })
+    $status = Invoke-External $Git (@('-C', $RepositoryRoot, 'status', '--porcelain=v1',
+        '--untracked-files=all', '--', '.') + $exclude)
+    return $status.Output.Count -eq 0
+}
+
 function Publish-Results {
     param(
         [Parameter(Mandatory)] [string]$Git,
         [Parameter(Mandatory)] [string]$RepositoryRoot,
         [Parameter(Mandatory)] [string]$BaseBranch,
+        [Parameter(Mandatory)] [string]$WebsiteRevision,
         [Parameter(Mandatory)] [object]$Source,
         [Parameter(Mandatory)] [int]$CaseCount,
         [Parameter(Mandatory)] [int]$Launches,
@@ -247,12 +259,23 @@ function Publish-Results {
 
     $gh = Get-RequiredExecutable 'gh'
     [void](Invoke-External $gh @('auth', 'status'))
-    [void](Invoke-External $Git @('-C', $RepositoryRoot, 'fetch', 'origin', $BaseBranch))
+    [void](Invoke-External $Git @('-C', $RepositoryRoot, 'fetch', 'origin', "refs/heads/$BaseBranch"))
+    $base = Get-OutputLine (Invoke-External $Git @('-C', $RepositoryRoot, 'rev-parse', 'FETCH_HEAD^{commit}'))
+    $head = Get-OutputLine (Invoke-External $Git @('-C', $RepositoryRoot, 'rev-parse', 'HEAD'))
+    if ($base -cne $WebsiteRevision -or $head -cne $WebsiteRevision) {
+        throw "Publication requires the verified website commit to match origin/$BaseBranch. Refresh from the current base."
+    }
+    if (-not (Test-WebsiteInputsClean $Git $RepositoryRoot $ManagedPaths)) {
+        throw 'Website inputs changed during the refresh. The benchmark branch was not created.'
+    }
+    [void](Invoke-External $Git @('-C', $RepositoryRoot, 'diff', '--cached', '--quiet'))
+    $compiler = Get-OutputLine (Invoke-External $Git @('-C', (Join-Path $RepositoryRoot 'lib/SharpTS'), 'rev-parse', 'HEAD'))
+    if ($compiler -cne $Source.Revision) { throw 'The SharpTS checkout changed during the refresh.' }
 
     $safeLabel = if ($Source.ReleaseVersion) { "v$($Source.ReleaseVersion)" } else { $Source.Revision.Substring(0, 12) }
     $safeLabel = $safeLabel -replace '[^A-Za-z0-9._-]', '-'
     $branch = "codex/benchmark-refresh-$safeLabel-$((Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'))"
-    [void](Invoke-External $Git @('-C', $RepositoryRoot, 'switch', '-c', $branch))
+    [void](Invoke-External $Git @('-C', $RepositoryRoot, 'switch', '-c', $branch, $base))
 
     [void](Invoke-External $Git (@('-C', $RepositoryRoot, 'add', '--') + $ManagedPaths))
     $staged = Invoke-External $Git @('-C', $RepositoryRoot, 'diff', '--cached', '--quiet') -AllowFailure
@@ -264,7 +287,11 @@ function Publish-Results {
     } else {
         "bench: refresh performance results for SharpTS $($Source.Revision.Substring(0, 12))"
     }
-    [void](Invoke-External $Git @('-C', $RepositoryRoot, 'commit', '-m', $commitSubject))
+    [void](Invoke-External $Git (@('-C', $RepositoryRoot, 'commit', '--only', '-m', $commitSubject, '--') + $ManagedPaths))
+    $diff = Invoke-External $Git @('-C', $RepositoryRoot, 'diff', '--name-only', '--no-renames', $base, 'HEAD')
+    if (@($diff.Output | Where-Object { $_ -cnotin $ManagedPaths }).Count -gt 0) {
+        throw 'The benchmark commit contains unrelated changes. Nothing was pushed.'
+    }
     Invoke-Streaming $Git @('-C', $RepositoryRoot, 'push', '-u', 'origin', $branch) 'Publishing the benchmark branch'
 
     $bodyPath = Join-Path $RunDirectory 'pull-request.md'
@@ -282,10 +309,11 @@ function Publish-Results {
 - [x] Performance refresh workflow tests
 - [x] Website verification
 - [x] Generated-site verification
+- [x] Published browser bundle test
 
 ## Review notes
 
-- Benchmark diagnostics were retained locally at ``$RunDirectory`` and were not committed.
+- Benchmark diagnostics were retained locally and excluded from the commit.
 "@
     [IO.File]::WriteAllText($bodyPath, $body, [Text.UTF8Encoding]::new($false))
     $title = if ($Source.ReleaseVersion) {
@@ -302,6 +330,7 @@ function Publish-Results {
 }
 
 if ($Publish -and $NoPublish) { throw '-Publish and -NoPublish cannot be used together.' }
+if ($SkipVerification -and -not $NoPublish) { throw '-SkipVerification requires -NoPublish.' }
 
 $repoRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 $sharpTsRoot = Join-Path $repoRoot 'lib/SharpTS'
@@ -322,7 +351,7 @@ $dotnet = Get-RequiredExecutable 'dotnet'
 $node = Get-RequiredExecutable 'node'
 $npm = if ($SkipVerification) { $null } else { Get-RequiredExecutable 'npm' }
 
-[void](Invoke-External $git @('-C', $repoRoot, 'rev-parse', '--show-toplevel'))
+$websiteRevision = Get-OutputLine (Invoke-External $git @('-C', $repoRoot, 'rev-parse', 'HEAD'))
 $stagedAtStart = Invoke-External $git @('-C', $repoRoot, 'diff', '--cached', '--quiet') -AllowFailure
 if ($stagedAtStart.ExitCode -eq 1) {
     throw 'The website repository has staged changes. Commit or unstage them before refreshing benchmarks.'
@@ -333,6 +362,12 @@ $managedStatus = Invoke-External $git (@('-C', $repoRoot, 'status', '--porcelain
     @($canonicalRelative, $sourceRelative, $siteSnapshotRelative))
 if (@($managedStatus.Output | Where-Object { $_.ToString().Trim() }).Count -gt 0) {
     throw "Benchmark-managed website files already contain changes. Commit or restore them before running this workflow:$([Environment]::NewLine)$($managedStatus.Output -join [Environment]::NewLine)"
+}
+
+if (-not $NoPublish -and -not (Test-WebsiteInputsClean $git $repoRoot $managedPaths)) {
+    if ($Publish) { throw 'Publication requires a clean website checkout. Use -NoPublish for local changes.' }
+    Write-Warning 'The website has unrelated changes. These results will remain local.'
+    $NoPublish = $true
 }
 
 if (-not (Test-Path -LiteralPath (Join-Path $sharpTsRoot '.git'))) {
@@ -431,10 +466,16 @@ try {
     if (-not $SkipVerification) {
         Write-Host ''
         Write-Host 'Building and verifying the website...'
-        Invoke-Streaming $npm @('run', 'build:self-host', '--', '--configuration', 'Debug') 'Self-host build'
-        Invoke-Streaming $npm @('run', 'snapshot:update') 'Generated-site snapshot update'
-        Invoke-Streaming $npm @('run', 'verify') 'Website verification'
-        Invoke-Streaming $npm @('run', 'test:generated') 'Generated-site verification'
+        Push-Location -LiteralPath $repoRoot
+        try {
+            Invoke-Streaming $npm @('run', 'build:self-host', '--', '--configuration', 'Debug') 'Self-host build'
+            Invoke-Streaming $npm @('run', 'snapshot:update') 'Generated-site snapshot update'
+            Invoke-Streaming $npm @('run', 'verify') 'Website verification'
+            Invoke-Streaming $npm @('run', 'test:generated') 'Generated-site verification'
+            Invoke-Streaming $npm @('run', 'test:browser-bundle') 'Published browser bundle test'
+        } finally {
+            Pop-Location
+        }
     }
 
     $workflowCompleted = $true
@@ -452,7 +493,11 @@ try {
 }
 
 Write-Host ''
-Write-Host 'All performance benchmarks and verification checks passed.'
+if ($SkipVerification) {
+    Write-Warning 'Benchmark data validated. Website verification was skipped.'
+} else {
+    Write-Host 'All performance benchmarks and verification checks passed.'
+}
 Write-Host "Source: $($source.Label) ($($source.Revision))"
 Write-Host "Results: $caseCount cases across $Launches launches"
 Write-Host "Updated snapshot: $canonicalSnapshot"
@@ -471,13 +516,17 @@ if (-not $Publish -and -not $NoPublish) {
 if ($publishRequested) {
     Write-Host ''
     Write-Host 'Creating the benchmark pull request...'
+    Push-Location -LiteralPath $repoRoot
     try {
         $prUrl = Publish-Results -Git $git -RepositoryRoot $repoRoot -BaseBranch $BaseBranch -Source $source `
-            -CaseCount $caseCount -Launches $Launches -RunDirectory $runDirectory -ManagedPaths $managedPaths
+            -CaseCount $caseCount -Launches $Launches -RunDirectory $runDirectory -ManagedPaths $managedPaths `
+            -WebsiteRevision $websiteRevision
         Write-Host "Pull request created: $prUrl"
     } catch {
         Write-Warning 'The benchmark results are valid and have been retained, but PR publication did not complete.'
         throw
+    } finally {
+        Pop-Location
     }
 } else {
     Write-Host 'Results were left as local changes; nothing was committed or pushed.'

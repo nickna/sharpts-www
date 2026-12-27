@@ -34,15 +34,16 @@ starts a fresh worker with a cleared environment. See the
 [architecture guide](docs/architecture.md) for the complete build and runtime
 design.
 
-The browser entry is fingerprinted and has an enforced 25 KiB Brotli budget.
-CodeMirror loads only on pages with a playground; generated JavaScript and CSS
-also ship with deterministic Brotli and gzip variants.
+The homepage entry and its static imports have a 25 KiB Brotli budget.
+The 165 KiB startup budget also counts the dynamically loaded editor. The
+build precompresses HTML, CSS, JavaScript and JSON with Brotli and gzip.
 
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+](https://nodejs.org/)
 - Git with submodule support
+- PowerShell 7 for the verification scripts
 - Docker, only for the authoritative Linux isolation test
 
 ## Run locally
@@ -72,9 +73,11 @@ changes are never masked by stale compiled output.
 
 ## Verify changes
 
-Run the fast, cross-platform contributor gate:
+Run these checks on a fresh checkout with the pinned submodule and PowerShell 7.
+They run independently of the compiled application.
 
 ```bash
+npm ci
 npm run verify
 ```
 
@@ -86,6 +89,8 @@ Build and exercise the compiled application with:
 ```bash
 npm run build:self-host -- --configuration Debug
 npm run test:generated
+npm run test:browser-bundle
+npx playwright install --only-shell chromium
 npm run test:e2e
 dotnet build src/SharpTS.Www.AppHost/SharpTS.Www.AppHost.csproj -c Debug
 npm run test:apphost-manifest
@@ -114,6 +119,9 @@ Use `-Latest` to fetch SharpTS `main`, or `-Tag v1.0.12` to benchmark a release.
 The script runs the benchmarks, rebuilds and verifies the site, then offers to
 create, push, and open a pull request. Use `-Publish` to accept that offer up
 front or `-NoPublish` to leave the verified changes locally.
+
+Publishing requires a clean website checkout at the fetched base revision.
+A branch with unrelated commits cannot be published by this workflow.
 
 The website owns the canonical snapshot at
 `benchmarks/cross-runtime/snapshots/latest.json`; the SharpTS repository never

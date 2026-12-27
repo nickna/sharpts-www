@@ -11,6 +11,7 @@ import {
     staticFilePath
 } from './http-policy';
 import { presets } from './presets';
+import { cacheControl, canCompress, immutableAssets, selectEncoding } from './static-policy';
 import { RateLimiter } from './rate-limiter';
 import type { ExecutionHandle, Supervisor } from './supervisor-runtime';
 
@@ -53,10 +54,6 @@ function fileExtension(filePath: string): string {
     return path.extname(filePath).toLowerCase();
 }
 
-function isFingerprintedFile(filePath: string): boolean {
-    return /-[0-9A-Z]{8,}\./i.test(path.basename(filePath));
-}
-
 function fileExists(filePath: string): boolean {
     return fs.existsSync(filePath);
 }
@@ -90,6 +87,7 @@ const executionProbeIntervalMs = config.executionProbeIntervalMs;
 const shutdownCutoffMs = config.shutdownCutoffMs;
 const publicOrigin = config.publicOrigin;
 const contentRoot = config.contentRoot;
+const immutable = immutableAssets(contentRoot);
 const executionRateLimiter = new RateLimiter({
     maximumIdentities: config.maximumRateLimitIdentities,
     requestsPerWindow: config.executionRequestsPerMinute,
@@ -179,40 +177,32 @@ function serveStatic(requestValue: unknown, response: HttpResponse, requestId: s
 
     try {
         const extension = fileExtension(filePath);
-        const acceptedEncodings = String(request.headers['accept-encoding'] || '').toLowerCase();
-        let servedFilePath = filePath;
-        let contentEncoding = '';
-        if ((extension === '.js' || extension === '.css') &&
-            acceptedEncodings.indexOf('br') >= 0 && fileExists(filePath + '.br')) {
-            servedFilePath = filePath + '.br';
-            contentEncoding = 'br';
-        } else if ((extension === '.js' || extension === '.css') &&
-            acceptedEncodings.indexOf('gzip') >= 0 && fileExists(filePath + '.gz')) {
-            servedFilePath = filePath + '.gz';
-            contentEncoding = 'gzip';
+        const compressible = canCompress(extension);
+        const hasBrotli = compressible && fileExists(filePath + '.br');
+        const hasGzip = compressible && fileExists(filePath + '.gz');
+        if (hasBrotli || hasGzip) response.setHeader('Vary', 'Accept-Encoding');
+        const contentEncoding = selectEncoding(String(request.headers['accept-encoding'] || ''), hasBrotli, hasGzip);
+        if (contentEncoding === null) {
+            if (!fileExists(filePath)) return false;
+            response.statusCode = 406;
+            response.setHeader('Vary', 'Accept-Encoding');
+            response.end();
+            logRequest(requestId, method, normalizedPath, 406, startedAt);
+            return true;
         }
-
+        const servedFilePath = contentEncoding === 'br' ? filePath + '.br' :
+            contentEncoding === 'gzip' ? filePath + '.gz' : filePath;
         const stat = fileStat(servedFilePath);
         if (!stat.isFile())
             return false;
 
         const contentType = mimeTypes[extension] || 'application/octet-stream';
-        const etag = 'W/"' + stat.size + '-' + Math.floor(stat.mtimeMs) + '"';
+        const etag = 'W/"' + (contentEncoding || 'identity') + '-' + stat.size + '-' + Math.floor(stat.mtimeMs) + '"';
         response.setHeader('Content-Type', contentType);
         response.setHeader('ETag', etag);
         response.setHeader('Last-Modified', stat.mtime.toUTCString());
-        if (contentEncoding) {
-            response.setHeader('Content-Encoding', contentEncoding);
-            response.setHeader('Vary', 'Accept-Encoding');
-        }
-        const fingerprinted = isFingerprintedFile(filePath);
-        const requiresRevalidation = extension === '.html' || extension === '.sh' || extension === '.ps1' ||
-            ((!fingerprinted) && (extension === '.css' || extension === '.js'));
-        response.setHeader('Cache-Control', fingerprinted
-            ? 'public, max-age=31536000, immutable'
-            : (requiresRevalidation
-                ? 'public, max-age=0, must-revalidate'
-                : 'public, max-age=3600'));
+        if (contentEncoding) response.setHeader('Content-Encoding', contentEncoding);
+        response.setHeader('Cache-Control', cacheControl(extension, immutable.has(filePath)));
 
         if (request.headers['if-none-match'] === etag) {
             response.statusCode = 304;
@@ -221,12 +211,10 @@ function serveStatic(requestValue: unknown, response: HttpResponse, requestId: s
             return true;
         }
 
-        const bytes: any = readFile(servedFilePath);
         response.statusCode = 200;
-        response.setHeader('Content-Length', String(bytes.length));
-        response.end(method === 'HEAD' ? undefined : bytes);
-        logRequest(requestId, method, normalizedPath, 200, startedAt,
-            { bytes: bytes.length });
+        response.setHeader('Content-Length', String(stat.size));
+        response.end(method === 'HEAD' ? undefined : readFile(servedFilePath));
+        logRequest(requestId, method, normalizedPath, 200, startedAt, { bytes: stat.size });
         return true;
     } catch (error) {
         log(JSON.stringify({ event: 'static_file_error', path: normalizedPath,
