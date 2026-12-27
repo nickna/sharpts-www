@@ -131,10 +131,18 @@ function Assert-SnapshotEvidence {
     $methodology = $snapshot.methodology
     $supportedHarness =
         ($methodology.harnessVersion -eq 1 -and [string]$methodology.id -ceq 'performance-now-auto-batched-v1') -or
-        ($methodology.harnessVersion -eq 2 -and [string]$methodology.id -ceq 'performance-now-confirmed-probe-auto-batched-v2')
+        ($methodology.harnessVersion -eq 2 -and [string]$methodology.id -ceq 'performance-now-confirmed-probe-auto-batched-v2') -or
+        ($methodology.harnessVersion -eq 3 -and [string]$methodology.id -ceq 'performance-now-validated-high-precision-auto-batched-v3') -or
+        ($methodology.harnessVersion -eq 4 -and [string]$methodology.id -ceq 'performance-now-confirmed-batches-v4')
     if (-not $supportedHarness -or [string]$methodology.timingScope -cne 'inProcessWorkload' -or
         [string]$methodology.clock -cne 'performance.now') {
         throw 'Generated benchmark snapshot uses a timing contract that the website does not support.'
+    }
+    if ($methodology.harnessVersion -ge 3 -and
+        ($methodology.validation.mode -cne 'optionalExpectedNumericResult' -or
+         $methodology.validation.timing -cne 'beforeAndAfterSampling' -or
+         $methodology.sampling.reportedDecimalPlaces -ne 7)) {
+        throw 'Generated benchmark snapshot uses unsupported correctness validation or timing precision.'
     }
 
     $expectedRuntimeIds = @('interpreter', 'compiled', 'node', 'bun')

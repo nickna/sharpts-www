@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { presets } from '../../src/SharpTS.Www.SelfHost/presets';
 import { showcaseExamples } from '../../src/SharpTS.Www.SelfHost/showcase-data';
 import type { ExecutionMode, ExecutionResponse } from '../../src/SharpTS.Www.Shared/execution-contract';
+import { formatRatio, speedRatio } from '../../src/SharpTS.Www.Shared/performance';
 
 const expectedOrigin = `http://127.0.0.1:${process.env.SHARPTS_WWW_E2E_PORT || '18181'}`;
 
@@ -304,26 +305,25 @@ test('every advertised example and playground preset executes in both modes', as
     }
 });
 
-test('representative localized pages meet automated WCAG checks', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-
-    for (const route of [
-        '/',
-        '/conformance',
-        '/performance',
-        '/docs/getting-started/desktop-gui',
-        '/docs/getting-started/scripting',
-        '/docs/compiler-concepts/performance',
-        '/docs/api/gui/button',
-        '/fr',
-        '/fr/conformance',
-        '/fr/performance'
-    ]) {
+for (const route of [
+    '/',
+    '/conformance',
+    '/performance',
+    '/docs/getting-started/desktop-gui',
+    '/docs/getting-started/scripting',
+    '/docs/compiler-concepts/performance',
+    '/docs/api/gui/button',
+    '/fr',
+    '/fr/conformance',
+    '/fr/performance'
+]) {
+    test(`${route} meets automated WCAG checks`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(route);
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(results.violations, `${route}: ${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
-    }
-});
+    });
+}
 
 test('documentation navigation, outlines, copy controls, and pagination work on desktop', async ({ page }) => {
     const externalRequests: string[] = [];
@@ -592,7 +592,17 @@ test('performance explorer is localized, shareable, keyboard accessible, and dat
 
     await page.locator('[data-performance-reference]').selectOption('bun');
     await expect(page).toHaveURL(/reference=bun/);
-    await expect(visibleRows.first().locator('.performance-ratio__unavailable')).toBeVisible();
+    const row = visibleRows.first();
+    const runtimes = JSON.parse((await row.getAttribute('data-runtimes'))!);
+    const higherIsBetter = (await row.getAttribute('data-direction')) === 'higherIsBetter';
+    const ratio = speedRatio(runtimes.compiled, runtimes.bun, higherIsBetter);
+    if (ratio === null) {
+        await expect(row.locator('.performance-ratio__unavailable')).toBeVisible();
+    } else {
+        const label = row.locator('[data-performance-ratio-label]');
+        await expect(label).toBeVisible();
+        await expect(label).toHaveText(formatRatio(ratio));
+    }
     await page.locator('[data-performance-reset]').click();
     await expect(page).not.toHaveURL(/family=|reference=/);
 

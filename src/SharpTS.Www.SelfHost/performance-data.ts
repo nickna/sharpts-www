@@ -70,6 +70,10 @@ export interface CrossRuntimeSnapshot {
         clock: string;
         includes: string[];
         excludes: string[];
+        validation?: {
+            mode: 'optionalExpectedNumericResult';
+            timing: 'beforeAndAfterSampling';
+        };
         sampling: {
             warmupCapMilliseconds: number;
             minimumSampleDurationMilliseconds: number;
@@ -77,6 +81,7 @@ export interface CrossRuntimeSnapshot {
             minimumSamples: number;
             hardCapMilliseconds: number;
             maximumSamples: number;
+            reportedDecimalPlaces?: number;
         };
     };
     cases: CrossRuntimeCase[];
@@ -261,13 +266,22 @@ function validateCrossRuntimeSnapshot(value: unknown, expectedRevision: string,
     const methodology = record(snapshot.methodology, 'cross-runtime methodology');
     const supportedHarness =
         (methodology.harnessVersion === 1 && methodology.id === 'performance-now-auto-batched-v1') ||
-        (methodology.harnessVersion === 2 && methodology.id === 'performance-now-confirmed-probe-auto-batched-v2');
+        (methodology.harnessVersion === 2 && methodology.id === 'performance-now-confirmed-probe-auto-batched-v2') ||
+        (methodology.harnessVersion === 3 && methodology.id === 'performance-now-validated-high-precision-auto-batched-v3') ||
+        (methodology.harnessVersion === 4 && methodology.id === 'performance-now-confirmed-batches-v4');
     if (!supportedHarness ||
         methodology.timingScope !== 'inProcessWorkload' || methodology.clock !== 'performance.now')
         fail('cross-runtime methodology uses an unsupported timing contract');
     uniqueStrings(methodology.includes, 'cross-runtime methodology.includes');
     uniqueStrings(methodology.excludes, 'cross-runtime methodology.excludes');
     const sampling = record(methodology.sampling, 'cross-runtime methodology.sampling');
+    if (methodology.harnessVersion === 3 || methodology.harnessVersion === 4) {
+        const validation = record(methodology.validation, 'cross-runtime methodology.validation');
+        if (validation.mode !== 'optionalExpectedNumericResult' || validation.timing !== 'beforeAndAfterSampling')
+            fail('cross-runtime methodology uses unsupported correctness validation');
+        if (sampling.reportedDecimalPlaces !== 7)
+            fail('cross-runtime sampling.reportedDecimalPlaces must be 7');
+    }
     finite(sampling.warmupCapMilliseconds, 'cross-runtime sampling.warmupCapMilliseconds');
     finite(sampling.minimumSampleDurationMilliseconds, 'cross-runtime sampling.minimumSampleDurationMilliseconds',
         1e-300);
@@ -517,13 +531,15 @@ export function compareBenchmark(benchmark: CrossRuntimeCase): BenchmarkComparis
     for (const runtime of benchmark.runtimes) {
         const measurements = runtime.measurements;
         if (runtime.status !== 'measured' || !measurements || measurements.length === 0) {
-            values[runtime.id] = { status: 'missing' };
+            const missing: RuntimeValue = { status: 'missing' };
+            values[runtime.id] = missing;
             continue;
         }
         const means = measurements.map(measurement => measurement.mean).sort((a, b) => a - b);
         const middle = Math.floor(means.length / 2);
         const mean = means.length % 2 === 1 ? means[middle] : (means[middle - 1] + means[middle]) / 2;
-        values[runtime.id] = { status: 'measured', mean };
+        const measured: RuntimeValue = { status: 'measured', mean };
+        values[runtime.id] = measured;
     }
     return { benchmark, values, ratio: speedRatio(values.compiled, values.node, benchmark.direction === 'higherIsBetter') };
 }

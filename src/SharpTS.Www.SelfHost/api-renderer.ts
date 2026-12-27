@@ -100,7 +100,8 @@ function renderApiSignature(locale: Locale, symbol: ApiReferenceSymbol, signatur
     const suffix = symbol.signatures.length > 1 ? ` ${index + 1}` : '';
     const parameters = signature.parameters.length ? `<h3 id="parameters${index || ''}">Parameters${suffix}</h3><div class="api-table-wrap"><table class="api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>${signature.parameters.map((parameter) => `<tr><td><code>${escapeHtml(parameter.name)}</code>${parameter.optional ? ' <span class="api-optional">optional</span>' : ''}</td><td><code>${renderApiType(parameter.type, catalog)}</code>${parameter.default !== undefined ? `<div class="api-default">Default: <code>${escapeHtml(parameter.default)}</code></div>` : ''}</td><td>${escapeHtml(parameter.description)}</td></tr>`).join('')}</tbody></table></div>` : '';
     const returnType = apiTypeText(signature.returns.type);
-    const returns = returnType === 'void' ? '' : `<h3 id="returns${index || ''}">Returns${suffix}</h3><p><code>${renderApiType(signature.returns.type, catalog)}</code> — ${escapeHtml(signature.returns.description)}</p>`;
+    const description = signature.returns.description ? ' — ' + escapeHtml(signature.returns.description) : '';
+    const returns = returnType === 'void' ? '' : `<h3 id="returns${index || ''}">Returns${suffix}</h3><p><code>${renderApiType(signature.returns.type, catalog)}</code>${description}</p>`;
     return `<section class="api-signature"><h2 id="signature${index || ''}">Signature${suffix}</h2><div class="docs-code">${codeBlock(locale, 'TypeScript', 'typescript', apiSignatureText(symbol.name, signature, symbol.kind === 'Type alias' ? symbol.typeParameters : undefined))}</div>${parameters}${returns}</section>`;
 }
 
@@ -117,15 +118,18 @@ function renderApiMember(locale: Locale, member: ApiReferenceMember, catalog: Ap
     const remarks = member.remarks ? `<h4>Remarks</h4>${renderApiProse(member.remarks)}` : '';
     const throws = member.throws?.length ? `<h4>Throws</h4><ul>${member.throws.map((value: string) => `<li>${escapeHtml(value)}</li>`).join('')}</ul>` : '';
     const examples = member.examples?.length ? `<h4>Examples</h4>${member.examples.map((value: string) => `<div class="docs-code">${codeBlock(locale, 'TypeScript', 'typescript', apiExampleSource(value))}</div>`).join('')}` : '';
-    return `<section class="api-member" id="member-${apiSlug(member.name)}"><h3><code>${escapeHtml(member.name)}</code></h3><pre><code class="language-typescript">${escapeHtml(signature)}</code></pre><p>${escapeHtml(member.description)}</p>${details.length ? `<p class="api-member__details">${details.join(' · ')}</p>` : ''}${member.type ? `<p class="api-member__type">Type: <code>${renderApiType(member.type, catalog)}</code></p>` : ''}${remarks}${throws}${examples}</section>`;
+    const description = member.description ? `<p>${escapeHtml(member.description)}</p>` : '';
+    return `<section class="api-member" id="member-${apiSlug(member.name)}"><h3><code>${escapeHtml(member.name)}</code></h3><pre><code class="language-typescript">${escapeHtml(signature)}</code></pre>${description}${details.length ? `<p class="api-member__details">${details.join(' · ')}</p>` : ''}${member.type ? `<p class="api-member__type">Type: <code>${renderApiType(member.type, catalog)}</code></p>` : ''}${remarks}${throws}${examples}</section>`;
 }
 
-function renderApiControl(symbol: ApiReferenceSymbol): string {
+function renderApiControl(symbol: ApiReferenceSymbol, catalog: ApiReferenceCatalog): string {
     if (!symbol.control) return '';
+    const props = symbol.control.propsType;
+    const propsType = renderApiType([{ text: props, symbolId: symbol.entryPoint + ':' + props }], catalog);
     const child = symbol.control.children;
     const maximum = child.maximum < 0 ? 'unbounded' : String(child.maximum);
     const rows = symbol.control.props.map((prop) => `<tr><td><code>${escapeHtml(prop.name)}</code>${prop.required ? ' <span class="api-required">required</span>' : ''}</td><td><code>${escapeHtml(prop.type)}</code></td><td>${escapeHtml(prop.documentation)}${prop.default !== undefined ? `<div class="api-default">Default: <code>${escapeHtml(apiValue(prop.default))}</code></div>` : ''}${prop.enumValues?.length ? `<div class="api-values">Values: ${(prop.enumValues || []).map((value) => `<code>${escapeHtml(apiValue(value))}</code>`).join(', ')}</div>` : ''}</td></tr>`).join('');
-    return `<h2 id="control-metadata">Control metadata</h2><dl class="api-metadata"><div><dt>Native type</dt><dd><code>${escapeHtml(symbol.control.nativeType)}</code></dd></div><div><dt>Props</dt><dd><a href="/docs/api/gui/${apiSlug(symbol.control.propsType)}"><code>${escapeHtml(symbol.control.propsType)}</code></a></dd></div><div><dt>Children</dt><dd>${escapeHtml(child.model)} (${child.minimum}–${maximum})</dd></div><div><dt>Handle</dt><dd><code>${escapeHtml(symbol.control.handle)}</code></dd></div></dl><h2 id="props">Props</h2><div class="api-table-wrap"><table class="api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<h2 id="control-metadata">Control metadata</h2><dl class="api-metadata"><div><dt>Native type</dt><dd><code>${escapeHtml(symbol.control.nativeType)}</code></dd></div><div><dt>Props</dt><dd><code>${propsType}</code></dd></div><div><dt>Children</dt><dd>${escapeHtml(child.model)} (${child.minimum}–${maximum})</dd></div><div><dt>Handle</dt><dd><code>${escapeHtml(symbol.control.handle)}</code></dd></div></dl><h2 id="props">Props</h2><div class="api-table-wrap"><table class="api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderApiSymbol(locale: Locale, symbol: ApiReferenceSymbol, catalog: ApiReferenceCatalog): string {
@@ -145,7 +149,7 @@ function renderApiSymbol(locale: Locale, symbol: ApiReferenceSymbol, catalog: Ap
     const remarks = symbol.remarks ? `<h2 id="remarks">Remarks</h2>${renderApiProse(symbol.remarks)}` : '';
     const throws = symbol.throws?.length ? `<h2 id="throws">Throws</h2><ul class="api-throws">${symbol.throws.map((value: string) => `<li>${escapeHtml(value)}</li>`).join('')}</ul>` : '';
     const examples = symbol.examples?.length ? `<h2 id="examples">Examples</h2><div class="api-examples">${symbol.examples.map((value: string) => `<div class="docs-code">${codeBlock(locale, 'TypeScript', 'typescript', apiExampleSource(value))}</div>`).join('')}</div>` : '';
-    return `${declaration}${defaultValue}${signatures}${enumValues}${renderApiControl(symbol)}${members}${remarks}${throws}${examples}${related}${source}`;
+    return `${declaration}${defaultValue}${signatures}${enumValues}${renderApiControl(symbol, catalog)}${members}${remarks}${throws}${examples}${related}${source}`;
 }
 
 function renderApiSidebar(page: ApiReferencePage, documentation: LoadedDocumentation,

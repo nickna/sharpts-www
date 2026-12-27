@@ -117,6 +117,27 @@ describe('performance snapshot data', () => {
         expect(() => parsePerformanceSnapshot(confirmedProbe, revision)).toThrow(/unsupported timing contract/);
     });
 
+    it.each([
+        [3, 'performance-now-validated-high-precision-auto-batched-v3'],
+        [4, 'performance-now-confirmed-batches-v4']
+    ])('requires matching validation and precision for harness v%i', (harnessVersion, id) => {
+        const input = snapshot();
+        const methodology = input.methodology as Record<string, unknown>;
+        const sampling = methodology.sampling as Record<string, unknown>;
+        const validation = { mode: 'optionalExpectedNumericResult', timing: 'beforeAndAfterSampling' };
+        Object.assign(methodology, { harnessVersion, id });
+        expect(() => parsePerformanceSnapshot(input, revision)).toThrow(/validation/);
+        methodology.validation = validation;
+        expect(() => parsePerformanceSnapshot(input, revision)).toThrow(/reportedDecimalPlaces/);
+        sampling.reportedDecimalPlaces = 7;
+        expect(parsePerformanceSnapshot(input, revision).crossRuntimeRuns[0].snapshot.methodology).toEqual(methodology);
+
+        validation.timing = 'duringSampling';
+        expect(() => parsePerformanceSnapshot(input, revision)).toThrow(/validation/);
+        methodology.id = 'performance-now-confirmed-probe-auto-batched-v2';
+        expect(() => parsePerformanceSnapshot(input, revision)).toThrow(/unsupported timing contract/);
+    });
+
     it('normalizes schema-v2 compiler and GUI runs without combining their environments', () => {
         const run = (suite: 'compiler-micro' | 'gui', implementation: string, budget: boolean) => ({
             suite,

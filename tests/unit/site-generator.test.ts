@@ -96,11 +96,21 @@ describe('static site primitives', () => {
         const apiPages = apiReferencePages(apiCatalog);
         const buttonPage = apiPages.find((page) => page.kind === 'symbol' && page.symbol.name === 'Button')!;
         const apiHtml = renderApiReferenceDocument(english, buttonPage, apiCatalog, documentation, assets);
-        expect(apiCatalog.symbols).toHaveLength(208);
-        expect(apiPages).toHaveLength(219);
+        expect(apiCatalog.symbols).toHaveLength(254);
+        expect(apiPages).toHaveLength(265);
         expect(apiHtml).toContain('<link rel="canonical" href="https://sharpts.dev/docs/api/gui/button">');
         expect(apiHtml).toContain('data-api-search');
         expect(apiHtml).toContain('id="control-metadata"');
+        expect(apiHtml).toContain('href="/docs/api/gui/button-props">ButtonProps</a>');
+        const togglePage = apiPages.find((page) => page.kind === 'symbol' && page.symbol.name === 'ToggleButton')!;
+        const toggleHtml = renderApiReferenceDocument(english, togglePage, apiCatalog, documentation, assets);
+        expect(toggleHtml).toContain('<dt>Props</dt><dd><code>ToggleButtonProps</code></dd>');
+        expect(toggleHtml).not.toContain('href="/docs/api/gui/toggle-button-props"');
+        const fieldPage = apiPages.find((page) => page.kind === 'symbol' && page.symbol.name === 'Field')!;
+        const fieldHtml = renderApiReferenceDocument(english, fieldPage, apiCatalog, documentation, assets);
+        expect(fieldHtml).toContain('desktop-ui.tsx#L');
+        expect(fieldHtml).toContain('Field(props:');
+        expect(fieldHtml).not.toContain('</code> — </p>');
         expect(apiHtml).toContain('Default:');
         expect(apiHtml).toContain(apiCatalog.package.revision);
         expect(apiHtml).toContain(`SharpTS <a href="${apiCatalog.package.sourceUrl}"`);
@@ -120,7 +130,7 @@ describe('static site primitives', () => {
         expect(applicationHtml).toContain('<h2 id="throws">Throws</h2>');
         expect(applicationHtml).toContain('<h2 id="examples">Examples</h2>');
         expect(applicationHtml).toContain('const app = createDesktopApplication();');
-        expect(createApiSearchIndex(apiCatalog).symbols).toHaveLength(208);
+        expect(createApiSearchIndex(apiCatalog).symbols).toHaveLength(apiCatalog.symbols.length);
     });
 
     it('renders page-aware documentation contribution and issue links', () => {
