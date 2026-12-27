@@ -1,3 +1,5 @@
+import { classifyRelativeSpeed, formatRatio, ratioPosition } from '../SharpTS.Www.Shared/performance';
+import type { ComparisonClass } from '../SharpTS.Www.Shared/performance';
 import { eligibleResults, passPercentage, totalResults } from './conformance-data';
 import type { ConformanceData, ConformanceNode, ResultCounts } from './conformance-data';
 import { escapeHtml, renderRichText } from './site-html';
@@ -19,16 +21,13 @@ import {
 import { composeCode, heroCodeBody, playgroundCodeBody } from './code-samples';
 import {
     budgetStatus,
-    classifyRelativeSpeed,
+    compareBenchmark,
     formatMeasurement,
-    formatRatio,
     geometricMean,
-    humanizeBenchmarkId,
-    relativeSpeed,
-    runtimeMeasurement
+    humanizeBenchmarkId
 } from './performance-data';
 import type {
-    ComparisonClass,
+    BenchmarkComparison,
     CrossRuntimeCase,
     CrossRuntimeSnapshot,
     NormalizedBenchmarkCase,
@@ -532,39 +531,17 @@ function comparisonClassLabel(locale: Locale, value: ComparisonClass): string {
         value.charAt(0).toUpperCase() + value.slice(1)));
 }
 
-function performanceRuntimePayload(benchmark: CrossRuntimeCase): string {
-    const result: Record<string, unknown> = {};
-    for (const runtime of benchmark.runtimes) {
-        const measurements = runtime.measurements;
-        if (runtime.status === 'measured' && measurements && measurements.length > 0) {
-            const measurement = measurements[0];
-            result[runtime.id] = {
-                status: 'measured',
-                mean: measurement.mean,
-                minimum: measurement.minimum,
-                standardDeviation: measurement.standardDeviation,
-                sampleCount: measurement.sampleCount,
-                innerIterations: measurement.innerIterations
-            };
-        } else {
-            result[runtime.id] = { status: 'missing', reason: runtime.reason || 'unavailable' };
-        }
-    }
-    return escapeHtml(JSON.stringify(result));
-}
-
-function ratioPosition(ratio: number): number {
-    return Math.max(0, Math.min(100, 50 + Math.log(ratio) / Math.log(2) * 12.5));
-}
-
 function renderRatioVisual(locale: Locale, ratio: number | null, classification: ComparisonClass | null): string {
-    if (ratio === null || classification === null)
-        return `<span class="performance-ratio__unavailable">${escapeHtml(t(locale, 'performance', 'Comparison_Unavailable'))}</span>`;
-    const position = ratioPosition(ratio);
+    const available = ratio !== null && classification !== null;
+    const position = ratio !== null ? ratioPosition(ratio) : 50;
     const start = Math.min(50, position);
     const width = Math.abs(position - 50);
-    const label = formatRatio(ratio) + ' — ' + comparisonClassLabel(locale, classification);
-    return `<div class="performance-ratio performance-ratio--${classification}" role="img" aria-label="${escapeHtml(label)}" style="--ratio-position:${position.toFixed(3)}%;--ratio-start:${start.toFixed(3)}%;--ratio-width:${width.toFixed(3)}%"><span class="performance-ratio__track" aria-hidden="true"><span class="performance-ratio__parity"></span><span class="performance-ratio__fill"></span><span class="performance-ratio__marker"></span></span><strong data-performance-ratio-label>${formatRatio(ratio)}</strong><span class="performance-ratio__status" data-performance-status-label>${escapeHtml(comparisonClassLabel(locale, classification))}</span></div>`;
+    const formatted = ratio !== null ? formatRatio(ratio) : '';
+    const status = classification !== null ? comparisonClassLabel(locale, classification) : '';
+    const label = formatted + ' — ' + status;
+    const unavailable = available ? '' :
+        `<span class="performance-ratio__unavailable" data-performance-unavailable>${escapeHtml(t(locale, 'performance', 'Comparison_Unavailable'))}</span>`;
+    return `<div class="performance-ratio performance-ratio--${classification || 'unavailable'}"${available ? '' : ' hidden'} role="img" aria-label="${escapeHtml(label)}" style="--ratio-position:${position.toFixed(3)}%;--ratio-start:${start.toFixed(3)}%;--ratio-width:${width.toFixed(3)}%"><span class="performance-ratio__track" aria-hidden="true"><span class="performance-ratio__parity"></span><span class="performance-ratio__fill"></span><span class="performance-ratio__marker"></span></span><strong data-performance-ratio-label>${escapeHtml(formatted)}</strong><span class="performance-ratio__status" data-performance-status-label>${escapeHtml(status)}</span></div>${unavailable}`;
 }
 
 function runtimeDisplayName(locale: Locale, runtime: RuntimeId): string {
@@ -576,33 +553,34 @@ function runtimeDisplayName(locale: Locale, runtime: RuntimeId): string {
 
 function renderRawRuntimeTable(locale: Locale, benchmark: CrossRuntimeCase): string {
     const rows = benchmark.runtimes.map(runtime => {
-        const measurement = runtimeMeasurement(benchmark, runtime.id);
-        const cells = measurement
-            ? `<td>${formatMeasurement(measurement.mean, benchmark.unit)}</td><td>${formatMeasurement(measurement.minimum, benchmark.unit)}</td><td>${formatMeasurement(measurement.standardDeviation, benchmark.unit)}</td><td>${String(measurement.sampleCount)}</td><td>${String(measurement.innerIterations)}</td>`
-            : `<td colspan="5" class="performance-table__unavailable">${escapeHtml(t(locale, 'performance', 'Comparison_Unavailable'))}${runtime.reason ? ': ' + escapeHtml(runtime.reason) : ''}</td>`;
-        return `<tr><th scope="row">${escapeHtml(runtimeDisplayName(locale, runtime.id))}</th>${cells}</tr>`;
+        const name = escapeHtml(runtimeDisplayName(locale, runtime.id));
+        const measurements = runtime.measurements;
+        if (runtime.status !== 'measured' || !measurements)
+            return `<tr><th scope="row">${name}</th><td colspan="6" class="performance-table__unavailable">${escapeHtml(t(locale, 'performance', 'Comparison_Unavailable'))}${runtime.reason ? ': ' + escapeHtml(runtime.reason) : ''}</td></tr>`;
+        return measurements.map(measurement =>
+            `<tr><th scope="row">${name}</th><td>${measurement.launch}</td><td>${formatMeasurement(measurement.mean, benchmark.unit)}</td><td>${formatMeasurement(measurement.minimum, benchmark.unit)}</td><td>${formatMeasurement(measurement.standardDeviation, benchmark.unit)}</td><td>${measurement.sampleCount}</td><td>${measurement.innerIterations}</td></tr>`
+        ).join('');
     }).join('');
-    return `<div class="performance-table-wrap"><table class="performance-table"><thead><tr><th></th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Mean'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Minimum'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Deviation'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Samples'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Iterations'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="performance-table-wrap"><table class="performance-table"><thead><tr><th></th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Launch'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Mean'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Minimum'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Deviation'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Samples'))}</th><th>${escapeHtml(t(locale, 'performance', 'Comparison_Iterations'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-function renderCrossRuntimeRow(locale: Locale, benchmark: CrossRuntimeCase): string {
-    const ratio = relativeSpeed(benchmark, 'compiled', 'node');
+function renderCrossRuntimeRow(locale: Locale, comparison: BenchmarkComparison): string {
+    const benchmark = comparison.benchmark;
+    const ratio = comparison.ratio;
     const classification = ratio === null ? null : classifyRelativeSpeed(ratio);
     const title = humanizeBenchmarkId(benchmark.name);
     const parameter = 'n=' + benchmark.parameters.n;
-    return `<details class="performance-case performance-case--${classification || 'unavailable'}" data-performance-case data-family="${escapeHtml(benchmark.family)}" data-size="${benchmark.parameters.n}" data-search="${escapeHtml((benchmark.family + ' ' + benchmark.name + ' ' + parameter).toLowerCase())}" data-unit="${benchmark.unit}" data-direction="${benchmark.direction}" data-runtimes="${performanceRuntimePayload(benchmark)}">
+    return `<details class="performance-case performance-case--${classification || 'unavailable'}" data-performance-case data-family="${escapeHtml(benchmark.family)}" data-size="${benchmark.parameters.n}" data-search="${escapeHtml((benchmark.family + ' ' + benchmark.name + ' ' + parameter).toLowerCase())}" data-unit="${benchmark.unit}" data-direction="${benchmark.direction}" data-runtimes="${escapeHtml(JSON.stringify(comparison.values))}">
   <summary><span class="performance-case__identity"><strong>${escapeHtml(title)}</strong><code>${escapeHtml(parameter)}</code></span><span class="performance-case__visual" data-performance-ratio>${renderRatioVisual(locale, ratio, classification)}</span></summary>
   <div class="performance-case__details"><p><code>${escapeHtml(benchmark.id)}</code></p><h3>${escapeHtml(t(locale, 'performance', 'Comparison_RawMeasurements'))}</h3>${renderRawRuntimeTable(locale, benchmark)}</div>
 </details>`;
 }
 
-function renderSummary(locale: Locale, snapshot: CrossRuntimeSnapshot | null): string {
+function renderSummary(locale: Locale, comparisons: BenchmarkComparison[]): string {
     const ratios: number[] = [];
-    if (snapshot) {
-        for (const benchmark of snapshot.cases) {
-            const ratio = relativeSpeed(benchmark, 'compiled', 'node');
-            if (typeof ratio === 'number') ratios.push(ratio);
-        }
+    for (const comparison of comparisons) {
+        const ratio = comparison.ratio;
+        if (typeof ratio === 'number') ratios.push(ratio);
     }
     const counts: Record<ComparisonClass, number> = { faster: 0, nearParity: 0, behind: 0 };
     for (const ratio of ratios) {
@@ -616,7 +594,7 @@ function renderSummary(locale: Locale, snapshot: CrossRuntimeSnapshot | null): s
         { modifier: 'nearParity', label: t(locale, 'performance', 'Summary_Parity'), value: String(counts.nearParity) },
         { modifier: 'behind', label: t(locale, 'performance', 'Summary_Behind'), value: String(counts.behind) }
     ];
-    return `<div class="performance-summary" aria-label="${escapeHtml(t(locale, 'performance', 'SuiteNavigation'))}">${cards.map(card => `<article class="performance-summary__card performance-summary__card--${card.modifier}"><span>${escapeHtml(card.label)}</span><strong>${card.value}</strong><small>${ratios.length} ${escapeHtml(t(locale, 'performance', 'Summary_Cases'))}</small></article>`).join('')}</div>`;
+    return `<div class="performance-summary" aria-label="${escapeHtml(t(locale, 'performance', 'SuiteNavigation'))}">${cards.map(card => `<article class="performance-summary__card performance-summary__card--${card.modifier}"><span>${escapeHtml(card.label)}</span><strong>${escapeHtml(card.value)}</strong><small>${ratios.length} ${escapeHtml(t(locale, 'performance', 'Summary_Cases'))}</small></article>`).join('')}</div>`;
 }
 
 function renderPerformanceFilters(locale: Locale, snapshot: CrossRuntimeSnapshot): string {
@@ -639,10 +617,10 @@ function latestCrossRuntime(data: PerformanceData): CrossRuntimeSnapshot | null 
     return runs.length ? runs[runs.length - 1].snapshot : null;
 }
 
-function renderNodeComparison(locale: Locale, snapshot: CrossRuntimeSnapshot | null): string {
+function renderNodeComparison(locale: Locale, snapshot: CrossRuntimeSnapshot | null, comparisons: BenchmarkComparison[]): string {
     if (!snapshot)
         return `<section class="section performance-section" id="node"><div class="container"><h2>${escapeHtml(t(locale, 'performance', 'Comparison_Title'))}</h2><p class="performance-empty">${escapeHtml(t(locale, 'performance', 'Summary_NotAvailable'))}</p></div></section>`;
-    const rows = snapshot.cases.map(benchmark => renderCrossRuntimeRow(locale, benchmark)).join('\n');
+    const rows = comparisons.map(comparison => renderCrossRuntimeRow(locale, comparison)).join('\n');
     return `<section class="section performance-section" id="node" data-performance-explorer data-label-faster="${escapeHtml(t(locale, 'performance', 'Status_Faster'))}" data-label-near-parity="${escapeHtml(t(locale, 'performance', 'Status_NearParity'))}" data-label-behind="${escapeHtml(t(locale, 'performance', 'Status_Behind'))}" data-label-unavailable="${escapeHtml(t(locale, 'performance', 'Comparison_Unavailable'))}"><div class="container">
   <div class="performance-section__heading"><p class="performance-eyebrow">${escapeHtml(t(locale, 'performance', 'Comparison_Eyebrow'))}</p><h2>${escapeHtml(t(locale, 'performance', 'Comparison_Title'))}</h2><p>${escapeHtml(t(locale, 'performance', 'Comparison_Description'))}</p></div>
   <aside class="performance-callout"><span class="performance-callout__line" aria-hidden="true"></span><p>${escapeHtml(t(locale, 'performance', 'Comparison_RatioExplanation'))}</p></aside>
@@ -733,7 +711,8 @@ function renderMethodology(locale: Locale, data: PerformanceData, snapshot: Cros
 
 export function renderPerformance(locale: Locale, data: PerformanceData): string {
     const snapshot = latestCrossRuntime(data);
-    return `<main class="landing performance-page"><section class="performance-hero"><div class="performance-hero__grid" aria-hidden="true"></div><div class="performance-hero__orb" aria-hidden="true"></div><div class="container"><p class="performance-eyebrow">${escapeHtml(t(locale, 'performance', 'Eyebrow'))}</p><h1>${escapeHtml(t(locale, 'performance', 'Title'))}</h1><p>${escapeHtml(t(locale, 'performance', 'Subtitle'))}</p><nav aria-label="${escapeHtml(t(locale, 'performance', 'SuiteNavigation'))}"><a href="#node">${escapeHtml(t(locale, 'performance', 'Navigation_Node'))}</a><a href="#compiler">${escapeHtml(t(locale, 'performance', 'Navigation_Compiler'))}</a><a href="#desktop">${escapeHtml(t(locale, 'performance', 'Navigation_Desktop'))}</a><a href="#methodology">${escapeHtml(t(locale, 'performance', 'Navigation_Methodology'))}</a></nav>${renderSummary(locale, snapshot)}</div></section>${renderNodeComparison(locale, snapshot)}${renderCompilerEvidence(locale, data.compilerMicroRuns)}${renderGuiEvidence(locale, data.guiRuns)}${renderMethodology(locale, data, snapshot)}${renderFooter(locale)}</main>`;
+    const comparisons = snapshot ? snapshot.cases.map(benchmark => compareBenchmark(benchmark)) : [];
+    return `<main class="landing performance-page"><section class="performance-hero"><div class="performance-hero__grid" aria-hidden="true"></div><div class="performance-hero__orb" aria-hidden="true"></div><div class="container"><p class="performance-eyebrow">${escapeHtml(t(locale, 'performance', 'Eyebrow'))}</p><h1>${escapeHtml(t(locale, 'performance', 'Title'))}</h1><p>${escapeHtml(t(locale, 'performance', 'Subtitle'))}</p><nav aria-label="${escapeHtml(t(locale, 'performance', 'SuiteNavigation'))}"><a href="#node">${escapeHtml(t(locale, 'performance', 'Navigation_Node'))}</a><a href="#compiler">${escapeHtml(t(locale, 'performance', 'Navigation_Compiler'))}</a><a href="#desktop">${escapeHtml(t(locale, 'performance', 'Navigation_Desktop'))}</a><a href="#methodology">${escapeHtml(t(locale, 'performance', 'Navigation_Methodology'))}</a></nav>${renderSummary(locale, comparisons)}</div></section>${renderNodeComparison(locale, snapshot, comparisons)}${renderCompilerEvidence(locale, data.compilerMicroRuns)}${renderGuiEvidence(locale, data.guiRuns)}${renderMethodology(locale, data, snapshot)}${renderFooter(locale)}</main>`;
 }
 
 function alternateLinks(page: PageKind): string {
@@ -922,20 +901,28 @@ function apiExampleSource(value: string): string {
     return match ? match[1] : value.trim();
 }
 
-function apiSignatureText(symbol: any, signature: any): string {
-    const generics = signature.typeParameters.length ? '<' + signature.typeParameters.map((parameter: any) => {
+function apiTypeParametersText(typeParameters: any[]): string {
+    return typeParameters.length ? '<' + typeParameters.map((parameter: any) => {
         let text = parameter.name;
         if (parameter.constraint) text += ' extends ' + apiTypeText(parameter.constraint);
         if (parameter.default) text += ' = ' + apiTypeText(parameter.default);
         return text;
     }).join(', ') + '>' : '';
+}
+
+function apiSignatureText(symbol: any, signature: any, name: string = symbol.name): string {
+    const generics = apiTypeParametersText(signature.typeParameters);
     const parameters = signature.parameters.map((parameter: any) => {
         let text = (parameter.rest ? '...' : '') + parameter.name + (parameter.optional ? '?' : '') + ': ' +
             apiTypeText(parameter.type);
         if (parameter.default !== undefined) text += ' = ' + parameter.default;
         return text;
     }).join(', ');
-    return `${symbol.name}${generics}(${parameters}): ${apiTypeText(signature.returns.type)}`;
+    const call = `${generics}(${parameters})`;
+    const returns = apiTypeText(signature.returns.type);
+    if (symbol.kind === 'Type alias')
+        return `type ${name}${apiTypeParametersText(symbol.typeParameters)} = ${call} => ${returns}`;
+    return `${name}${call}: ${returns}`;
 }
 
 function renderApiSearch(catalog: any): string {
@@ -970,7 +957,7 @@ function renderApiSignature(locale: Locale, symbol: any, signature: any,
 function renderApiMember(locale: Locale, member: any, catalog: any): string {
     const modifiers = `${member.isReadonly ? 'readonly ' : ''}${member.name}${member.optional ? '?' : ''}`;
     const signature = member.signatures.length
-        ? member.signatures.map((value: any) => `${modifiers}(${value.parameters.map((parameter: any) => `${parameter.name}${parameter.optional ? '?' : ''}: ${apiTypeText(parameter.type)}`).join(', ')}): ${apiTypeText(value.returns.type)}`).join('\n')
+        ? member.signatures.map((value: any) => apiSignatureText(member, value, modifiers)).join('\n')
         : `${modifiers}: ${apiTypeText(member.type)}`;
     const details: string[] = [];
     if (member.default !== undefined) details.push(`Default: <code>${escapeHtml(apiValue(member.default))}</code>`);
@@ -994,7 +981,8 @@ function renderApiSymbol(locale: Locale, symbol: any, catalog: any): string {
     let declaration = '';
     if (!symbol.signatures.length && symbol.type) {
         const prefix = symbol.kind === 'Type alias' ? 'type ' : 'const ';
-        declaration = `<h2 id="definition">Definition</h2><div class="docs-code">${codeBlock(locale, 'TypeScript', 'typescript', `${prefix}${symbol.name} = ${apiTypeText(symbol.type)}`)}</div>`;
+        const name = symbol.name + apiTypeParametersText(symbol.typeParameters);
+        declaration = `<h2 id="definition">Definition</h2><div class="docs-code">${codeBlock(locale, 'TypeScript', 'typescript', `${prefix}${name} = ${apiTypeText(symbol.type)}`)}</div>`;
     }
     const signatures = symbol.signatures.map((signature: any, index: number) => renderApiSignature(locale, symbol, signature, index, catalog)).join('');
     const enumValues = symbol.enumValues?.length ? `<h2 id="values">Values</h2><ul class="api-values-list">${symbol.enumValues.map((value: any) => `<li><code>${escapeHtml(apiValue(value))}</code></li>`).join('')}</ul>` : '';
@@ -1045,7 +1033,8 @@ function apiPageDetails(locale: Locale, page: any, catalog: any): { title: strin
     };
     const category = catalog.categories.find((candidate: any) => candidate.id === page.symbol.category);
     return {
-        title: page.symbol.name,
+        title: page.symbol.kind === 'Interface'
+            ? page.symbol.name + apiTypeParametersText(page.symbol.typeParameters) : page.symbol.name,
         section: `${page.symbol.kind} · ${category ? category.title : page.symbol.category}`,
         description: page.symbol.summary,
         content: renderApiSymbol(locale, page.symbol, catalog)

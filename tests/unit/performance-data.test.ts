@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
     budgetStatus,
-    classifyRelativeSpeed,
+    compareBenchmark,
     formatBytes,
     formatDuration,
-    formatRatio,
     formatThroughput,
     geometricMean,
     loadPerformanceData,
-    parsePerformanceSnapshot,
-    relativeSpeed
+    parsePerformanceSnapshot
 } from '../../src/SharpTS.Www.SelfHost/performance-data';
 import type { CrossRuntimeCase } from '../../src/SharpTS.Www.SelfHost/performance-data';
+import { classifyRelativeSpeed, formatRatio, speedRatio } from '../../src/SharpTS.Www.Shared/performance';
 import path from 'node:path';
 
 const revision = '0123456789abcdef0123456789abcdef01234567';
@@ -98,8 +97,9 @@ describe('performance snapshot data', () => {
     it('validates the versioned snapshot and preserves missing runtimes', () => {
         const data = parsePerformanceSnapshot(snapshot(), revision);
         const benchmark = data.crossRuntimeRuns[0].snapshot.cases[0];
-        expect(relativeSpeed(benchmark, 'compiled', 'node')).toBe(1.5);
-        expect(relativeSpeed(benchmark, 'compiled', 'bun')).toBeNull();
+        expect(compareBenchmark(benchmark).ratio).toBe(1.5);
+        const { values } = compareBenchmark(benchmark);
+        expect(speedRatio(values.compiled, values.bun, false)).toBeNull();
         expect(benchmark.runtimes.find((candidate) => candidate.id === 'bun')).toMatchObject({
             status: 'missing',
             reason: 'unavailable'
@@ -185,13 +185,28 @@ describe('performance snapshot data', () => {
         });
     });
 
+    it('uses every launch with equal weight and leaves raw measurements in input order', () => {
+        const benchmark = parsePerformanceSnapshot(snapshot(), revision).crossRuntimeRuns[0].snapshot.cases[0];
+        const compiled = benchmark.runtimes.find((entry) => entry.id === 'compiled')!;
+        const sample = compiled.measurements![0];
+        compiled.measurements = [100, 2, 1].map((mean, i) => ({ ...sample, launch: i + 1, mean }));
+        expect(compareBenchmark(benchmark).ratio).toBe(1.5);
+        expect(compiled.measurements.map((m) => m.mean)).toEqual([100, 2, 1]);
+        compiled.measurements.push({ ...sample, mean: 4, launch: 4 });
+        expect(compareBenchmark(benchmark).ratio).toBe(1);
+        compiled.measurements[3].launch = 1;
+        expect(() => parsePerformanceSnapshot({ ...snapshot(), cases: [benchmark] }, revision)).toThrow(
+            /duplicate launch/
+        );
+    });
+
     it('honors higher-is-better directionality', () => {
         const benchmark = {
             ...parsePerformanceSnapshot(snapshot(), revision).crossRuntimeRuns[0].snapshot.cases[0],
             unit: 'operationsPerSecond',
             direction: 'higherIsBetter'
         } as CrossRuntimeCase;
-        expect(relativeSpeed(benchmark, 'compiled', 'node')).toBeCloseTo(2 / 3);
+        expect(compareBenchmark(benchmark).ratio).toBeCloseTo(2 / 3);
     });
 
     it('rejects unsupported schemas, mismatched revisions, dirty runs, invalid values, and duplicate IDs', () => {
@@ -236,6 +251,7 @@ describe('performance snapshot data', () => {
     });
 
     it('formats ratios, durations, bytes, and throughput with raw values unchanged', () => {
+        expect(formatRatio(0.001)).toBe('<0.01×');
         expect(formatRatio(1.234)).toBe('1.23×');
         expect(formatDuration(0.0012, 'milliseconds')).toBe('1.2 µs');
         expect(formatBytes(1536)).toBe('1.5 KiB');

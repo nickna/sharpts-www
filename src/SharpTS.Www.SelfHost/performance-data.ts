@@ -1,3 +1,5 @@
+import { PRACTICAL_PARITY_TOLERANCE, speedRatio } from '../SharpTS.Www.Shared/performance';
+import type { RuntimeValue } from '../SharpTS.Www.Shared/performance';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -7,10 +9,6 @@ export type PerformanceDirection = 'lowerIsBetter' | 'higherIsBetter';
 export type PerformanceUnit = 'milliseconds' | 'nanoseconds' | 'bytes' |
     'operationsPerSecond' | 'collectionsPer1000Operations';
 export type RuntimeId = 'interpreter' | 'compiled' | 'node' | 'bun';
-export type ComparisonClass = 'faster' | 'nearParity' | 'behind';
-
-export const PRACTICAL_PARITY_TOLERANCE = 0.05;
-
 export interface CrossRuntimeMeasurement {
     launch: number;
     mean: number;
@@ -308,9 +306,12 @@ function validateCrossRuntimeSnapshot(value: unknown, expectedRevision: string,
             }
             if (runtime.status !== 'measured') fail(id + ' ' + runtimeName + ' has invalid status');
             const measurements = array(runtime.measurements, id + ' ' + runtimeName + '.measurements');
+            const launches = new Set<number>();
             for (const measurementValue of measurements) {
                 const measurement = record(measurementValue, id + ' ' + runtimeName + ' measurement');
-                integer(measurement.launch, id + '.launch');
+                const launch = integer(measurement.launch, id + '.launch');
+                if (launches.has(launch)) fail(id + ' ' + runtimeName + ' contains duplicate launch ' + launch);
+                launches.add(launch);
                 finite(measurement.mean, id + '.mean');
                 finite(measurement.minimum, id + '.minimum');
                 finite(measurement.standardDeviation, id + '.standardDeviation');
@@ -513,30 +514,27 @@ export function loadPerformanceData(repoRoot: string): PerformanceData {
         (candidate, expected) => isPinnedHistory(repoRoot, candidate, expected));
 }
 
-export function runtimeMeasurement(benchmark: CrossRuntimeCase, runtime: RuntimeId): CrossRuntimeMeasurement | null {
-    const result = benchmark.runtimes.find(candidate => candidate.id === runtime);
-    // biome-ignore lint/complexity/useOptionalChain: explicit narrowing is required by the self-host compiler.
-    if (!result || result.status !== 'measured') return null;
-    const measurements = result.measurements;
-    return measurements && measurements.length > 0 ? measurements[0] : null;
+export interface BenchmarkComparison {
+    benchmark: CrossRuntimeCase;
+    values: Record<string, RuntimeValue>;
+    ratio: number | null;
 }
 
-export function relativeSpeed(benchmark: CrossRuntimeCase, implementation: RuntimeId,
-    reference: RuntimeId): number | null {
-    const actual = runtimeMeasurement(benchmark, implementation)?.mean;
-    const baseline = runtimeMeasurement(benchmark, reference)?.mean;
-    if (actual === undefined || baseline === undefined || actual <= 0 || baseline <= 0) return null;
-    return benchmark.direction === 'lowerIsBetter' ? baseline / actual : actual / baseline;
-}
-
-export function classifyRelativeSpeed(ratio: number,
-    tolerance: number = PRACTICAL_PARITY_TOLERANCE): ComparisonClass {
-    if (!Number.isFinite(ratio) || ratio <= 0) throw new Error('Relative speed must be a positive finite number.');
-    if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance >= 1)
-        throw new Error('Parity tolerance must be between zero and one.');
-    if (ratio > 1 + tolerance) return 'faster';
-    if (ratio < 1 - tolerance) return 'behind';
-    return 'nearParity';
+/** Give each process launch equal weight, regardless of its inner iteration count. */
+export function compareBenchmark(benchmark: CrossRuntimeCase): BenchmarkComparison {
+    const values: Record<string, RuntimeValue> = {};
+    for (const runtime of benchmark.runtimes) {
+        const measurements = runtime.measurements;
+        if (runtime.status !== 'measured' || !measurements || measurements.length === 0) {
+            values[runtime.id] = { status: 'missing' };
+            continue;
+        }
+        const means = measurements.map(measurement => measurement.mean).sort((a, b) => a - b);
+        const middle = Math.floor(means.length / 2);
+        const mean = means.length % 2 === 1 ? means[middle] : (means[middle - 1] + means[middle]) / 2;
+        values[runtime.id] = { status: 'measured', mean };
+    }
+    return { benchmark, values, ratio: speedRatio(values.compiled, values.node, benchmark.direction === 'higherIsBetter') };
 }
 
 export function geometricMean(values: number[]): number | null {
@@ -558,12 +556,6 @@ export function budgetStatus(actual: number, limit: number, valueDirection: Perf
     const utilization = valueDirection === 'lowerIsBetter' ? actual / limit : limit / Math.max(actual, 2.220446049250313e-16);
     const headroom = valueDirection === 'lowerIsBetter' ? (limit - actual) / limit : (actual - limit) / limit;
     return { utilization, headroom, passes: valueDirection === 'lowerIsBetter' ? actual <= limit : actual >= limit };
-}
-
-export function formatRatio(value: number): string {
-    if (!Number.isFinite(value) || value <= 0) return '—';
-    const digits = value >= 10 ? 1 : 2;
-    return value.toFixed(digits).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1') + '×';
 }
 
 export function formatDuration(value: number, unit: 'milliseconds' | 'nanoseconds'): string {
