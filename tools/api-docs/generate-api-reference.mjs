@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadSharpTsSource, sharpTsSourceReference } from '../../src/SharpTS.Www.SelfHost/sharp-ts-source.ts';
 
 export const CATEGORY_DEFINITIONS = [
     ['components', 'Components', 'Native desktop controls and the props accepted by each control.'],
@@ -596,7 +597,7 @@ export function normalizeCatalog({
         schemaVersion: 1,
         package: {
             name: packageJson.name,
-            version: releaseVersion || revision,
+            version: sharpTsSourceReference({ revision, releaseVersion }),
             releaseVersion,
             revision,
             sourceUrl: `https://github.com/nickna/SharpTS/tree/${revision}/src/SharpTS.Gui.Sdk/GuiPackage`
@@ -734,6 +735,7 @@ export function runTypeDoc(repoRoot, outputFile) {
 
 export function generateApiReference(options = {}) {
     const repoRoot = path.resolve(options.repoRoot || defaultRepoRoot);
+    const { revision, releaseVersion } = loadSharpTsSource(repoRoot);
     const artifactRoot = path.resolve(options.artifactRoot || process.env.SHARPTS_WWW_API_ARTIFACTS ||
         path.join(repoRoot, 'artifacts', 'api-reference'));
     const rawFile = path.join(artifactRoot, 'typedoc.raw.json');
@@ -745,15 +747,6 @@ export function generateApiReference(options = {}) {
     const controlDocs = readJson(path.join(sourceRoot, 'SharpTS.Gui.Sdk', 'GuiPackage', 'control-docs.generated.json'));
     validateDescriptorIdentity(repoRoot, manifest, controlDocs);
     const packageJson = readJson(path.join(sourceRoot, 'SharpTS.Gui.Sdk', 'GuiPackage', 'package.json'));
-    const sourceSettings = fs.readFileSync(path.join(repoRoot, 'sharpts-source.env'), 'utf8');
-    const revision = /^SHARPTS_SOURCE_REVISION=([0-9a-f]{40})$/m.exec(sourceSettings)?.[1];
-    if (!revision) throw new Error('Pinned SharpTS source revision is missing or malformed.');
-    const releaseSetting = /^SHARPTS_RELEASE_VERSION=(.*)$/m.exec(sourceSettings);
-    if (!releaseSetting)
-        throw new Error('SHARPTS_RELEASE_VERSION must be present (and empty for an unreleased revision).');
-    const releaseVersion = releaseSetting[1].trim() || null;
-    if (releaseVersion && !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(releaseVersion))
-        throw new Error('SHARPTS_RELEASE_VERSION must be empty or a semantic version without a v prefix.');
     const { catalog, errors } = normalizeCatalog({
         typedoc: readJson(rawFile),
         manifest,

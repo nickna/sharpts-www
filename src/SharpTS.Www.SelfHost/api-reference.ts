@@ -1,4 +1,5 @@
 import * as fs from 'fs';
+import { isSharpTsReleaseVersion, isSharpTsRevision, sharpTsSourceReference } from './sharp-ts-source';
 
 export interface ApiReferenceTypePart {
     text: string;
@@ -30,6 +31,8 @@ export interface ApiReferenceSignature {
     summary: string;
 }
 
+type ApiLiteral = string | number | boolean | null;
+
 export interface ApiReferenceMember {
     name: string;
     kind: 'property' | 'method';
@@ -40,12 +43,12 @@ export interface ApiReferenceMember {
     description: string;
     type?: ApiReferenceTypePart[];
     signatures: ApiReferenceSignature[];
-    default?: unknown;
+    default?: ApiLiteral | ApiLiteral[];
     remarks: string;
     examples: string[];
     throws: string[];
     required: boolean;
-    enumValues?: unknown[];
+    enumValues?: ApiLiteral[];
     source?: ApiReferenceSource;
 }
 
@@ -67,11 +70,11 @@ export interface ApiReferenceSymbol {
     remarks: string;
     examples: string[];
     throws: string[];
-    defaultValue?: unknown;
+    defaultValue?: ApiLiteral | ApiLiteral[];
     aliases: string[];
     typeParameters: ApiReferenceTypeParameter[];
     type?: ApiReferenceTypePart[];
-    enumValues?: unknown[];
+    enumValues?: ApiLiteral[];
     signatures: ApiReferenceSignature[];
     members: ApiReferenceMember[];
     source?: ApiReferenceSource;
@@ -86,8 +89,8 @@ export interface ApiReferenceSymbol {
             type: string;
             documentation: string;
             required?: boolean;
-            default?: unknown;
-            enumValues?: unknown[];
+            default?: ApiLiteral | ApiLiteral[];
+            enumValues?: ApiLiteral[];
         }[];
     };
 }
@@ -152,14 +155,13 @@ function fail(message: string): never {
 export function loadApiReferenceCatalog(file: string): ApiReferenceCatalog {
     if (!fs.existsSync(file))
         fail('catalog is missing; run npm run generate:api before generating the site');
-    const catalog: any = JSON.parse(String(fs.readFileSync(file, 'utf8')));
+    const catalog: ApiReferenceCatalog = JSON.parse(String(fs.readFileSync(file, 'utf8')));
     if (catalog.schemaVersion !== 1) fail('unsupported schema version');
     if (catalog.package?.name !== '@sharpts/gui') fail('unexpected package metadata');
-    if (!/^[0-9a-f]{40}$/.test(catalog.package.revision)) fail('malformed SharpTS revision');
-    if (catalog.package.releaseVersion !== null &&
-        !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(catalog.package.releaseVersion))
+    if (!isSharpTsRevision(catalog.package.revision)) fail('malformed SharpTS revision');
+    if (catalog.package.releaseVersion !== null && !isSharpTsReleaseVersion(catalog.package.releaseVersion))
         fail('malformed SharpTS release version');
-    if (catalog.package.version !== (catalog.package.releaseVersion || catalog.package.revision))
+    if (catalog.package.version !== sharpTsSourceReference(catalog.package))
         fail('SharpTS version identity does not match its release version or revision');
     if (!/^[0-9a-f]{64}$/.test(catalog.descriptor.schemaHash)) fail('malformed descriptor hash');
     if (catalog.symbols.length !== catalog.metadata.publicExportCount) fail('public export count does not match');
@@ -184,8 +186,8 @@ export function loadApiReferenceCatalog(file: string): ApiReferenceCatalog {
     return catalog;
 }
 
-export function apiReferencePages(catalog: any): any[] {
-    const pages: any[] = [
+export function apiReferencePages(catalog: ApiReferenceCatalog): ApiReferencePage[] {
+    const pages: ApiReferencePage[] = [
         { kind: 'landing', route: '/docs/api' },
         { kind: 'package', route: '/docs/api/gui' }
     ];
@@ -193,13 +195,13 @@ export function apiReferencePages(catalog: any): any[] {
         pages.push({ kind: 'category', route: category.route, category });
     for (const symbol of catalog.symbols)
         pages.push({ kind: 'symbol', route: symbol.route, symbol });
-    return pages as any;
+    return pages;
 }
 
-export function createApiSearchIndex(catalog: any): ApiSearchIndex {
+export function createApiSearchIndex(catalog: ApiReferenceCatalog): ApiSearchIndex {
     const categoryTitles: { [id: string]: string } = {};
     for (const category of catalog.categories) categoryTitles[category.id] = category.title;
-    const symbols: any[] = [];
+    const symbols: ApiSearchIndex['symbols'] = [];
     for (const symbol of catalog.symbols) {
         symbols.push({
             id: symbol.id,
@@ -215,6 +217,6 @@ export function createApiSearchIndex(catalog: any): ApiSearchIndex {
         schemaVersion: 1,
         package: catalog.package.name,
         version: catalog.package.version,
-        symbols: symbols as any
+        symbols
     };
 }

@@ -3,7 +3,14 @@ import { escapeHtml, renderRichText } from '../../src/SharpTS.Www.SelfHost/site-
 import { cultures } from '../../src/SharpTS.Www.SelfHost/site-model';
 import { routePath } from '../../src/SharpTS.Www.SelfHost/site-paths';
 import { docsOutputPath, docsRoutePath } from '../../src/SharpTS.Www.SelfHost/site-paths';
-import { eligibleResults, parseBaselineText, passPercentage } from '../../src/SharpTS.Www.SelfHost/conformance-data';
+import {
+    eligibleResults,
+    loadConformanceData,
+    parseBaselineText,
+    passPercentage,
+    sumConformanceCounts,
+    totalResults
+} from '../../src/SharpTS.Www.SelfHost/conformance-data';
 import {
     documentationManifest,
     publishedDocumentation,
@@ -11,7 +18,6 @@ import {
 } from '../../src/SharpTS.Www.SelfHost/docs-manifest';
 import { renderDocumentationMarkdown } from '../../src/SharpTS.Www.SelfHost/docs-markdown';
 import { loadDocumentation } from '../../src/SharpTS.Www.SelfHost/documentation';
-import { loadConformanceData } from '../../src/SharpTS.Www.SelfHost/conformance-data';
 import { loadPerformanceData } from '../../src/SharpTS.Www.SelfHost/performance-data';
 import { loadLocale } from '../../src/SharpTS.Www.SelfHost/i18n';
 import { loadSitePaths } from '../../src/SharpTS.Www.SelfHost/site-config';
@@ -152,6 +158,7 @@ describe('static site primitives', () => {
         const catalog = loadApiReferenceCatalog(paths.apiCatalog);
         const pages = apiReferencePages(catalog);
         const buttonPage = pages.find((page) => page.kind === 'symbol' && page.symbol.name === 'Button')!;
+        if (buttonPage.kind !== 'symbol') throw new Error('Expected the Button symbol page.');
         const buttonSource = buttonPage.symbol.source!.url;
         const buttonHtml = renderApiReferenceDocument(english, buttonPage, catalog, documentation, assets);
         const buttonIssueUrl =
@@ -428,6 +435,26 @@ describe('static site primitives', () => {
         expect(passPercentage(counts)).toBe(50);
     });
 
+    it('counts every outcome per mode and distinguishes missing results from zero passes', () => {
+        const counts = {
+            Pass: 0,
+            Fail: 1,
+            RuntimeError: 2,
+            ParseError: 3,
+            TypeCheckError: 4,
+            Timeout: 5,
+            HarnessError: 6,
+            Skipped: 7
+        };
+        const node = { name: 'fixture', localizationKey: null, interpreted: counts, compiled: null, children: [] };
+        expect(sumConformanceCounts([node], 'compiled')).toBeNull();
+        const interpreted = sumConformanceCounts([node, node], 'interpreted')!;
+        expect(totalResults(interpreted)).toBe(56);
+        expect(eligibleResults(interpreted)).toBe(42);
+        expect(interpreted.Timeout).toBe(10);
+        expect(passPercentage(interpreted)).toBe(0);
+    });
+
     it('rejects unknown baseline versions, buckets, and extra comments', () => {
         const header =
             '# SharpTS baseline-format=1 suite=Test262 corpus=0123456789abcdef0123456789abcdef01234567 — fixture\n';
@@ -435,6 +462,10 @@ describe('static site primitives', () => {
             parseBaselineText(header.replace('format=1', 'format=2') + 'a.js Pass\n', 'Test262', 'fixture')
         ).toThrow(/unsupported baseline format/);
         expect(() => parseBaselineText(header + 'a.js Surprise\n', 'Test262', 'fixture')).toThrow(/unknown bucket/);
+        const typeScript = header.replace('Test262', 'TypeScript');
+        expect(() => parseBaselineText(typeScript + 'a.ts Timeout\n', 'TypeScript', 'fixture')).toThrow(
+            /unknown bucket/
+        );
         expect(() => parseBaselineText(header + '# second comment\na.js Pass\n', 'Test262', 'fixture')).toThrow(
             /unexpected comment/
         );

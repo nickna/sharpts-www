@@ -5,27 +5,33 @@ import { initializeCopyButtons, initializeNavigation } from './navigation-copy';
 // also performs an explicit pass, which can do expensive highlighting twice.
 Prism.manual = true;
 
+function bindTabKeys(tabs: HTMLButtonElement[]): void {
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('keydown', event => {
+            let nextIndex = index;
+            if (event.key === 'ArrowRight')
+                nextIndex = (index + 1) % tabs.length;
+            else if (event.key === 'ArrowLeft')
+                nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === 'Home')
+                nextIndex = 0;
+            else if (event.key === 'End')
+                nextIndex = tabs.length - 1;
+            else
+                return;
+            event.preventDefault();
+            tabs[nextIndex].focus();
+            tabs[nextIndex].click();
+        });
+    });
+}
+
 function initializeExamples(doc: Document): void {
     doc.querySelectorAll<HTMLElement>('[data-examples]').forEach(examples => {
         const tabs = Array.from(examples.querySelectorAll<HTMLButtonElement>('[data-example-tab]'));
         const panels = Array.from(examples.querySelectorAll<HTMLElement>('[data-example-panel]'));
-        tabs.forEach((tab, index) => {
-            tab.addEventListener('keydown', event => {
-                let nextIndex = index;
-                if (event.key === 'ArrowRight')
-                    nextIndex = (index + 1) % tabs.length;
-                else if (event.key === 'ArrowLeft')
-                    nextIndex = (index - 1 + tabs.length) % tabs.length;
-                else if (event.key === 'Home')
-                    nextIndex = 0;
-                else if (event.key === 'End')
-                    nextIndex = tabs.length - 1;
-                else
-                    return;
-                event.preventDefault();
-                tabs[nextIndex].focus();
-                tabs[nextIndex].click();
-            });
+        bindTabKeys(tabs);
+        tabs.forEach(tab => {
             tab.addEventListener('click', () => {
                 const selected = tab.dataset.exampleTab;
                 tabs.forEach(candidate => {
@@ -67,24 +73,9 @@ function initializeInstallerSelectors(doc: Document): void {
 
     selectors.forEach(selector => {
         const tabs = Array.from(selector.querySelectorAll<HTMLButtonElement>('[data-installer-tab]'));
-        tabs.forEach((tab, index) => {
+        bindTabKeys(tabs);
+        tabs.forEach(tab => {
             tab.addEventListener('click', () => select(tab.dataset.installerTab || 'shell'));
-            tab.addEventListener('keydown', event => {
-                let nextIndex = index;
-                if (event.key === 'ArrowRight')
-                    nextIndex = (index + 1) % tabs.length;
-                else if (event.key === 'ArrowLeft')
-                    nextIndex = (index - 1 + tabs.length) % tabs.length;
-                else if (event.key === 'Home')
-                    nextIndex = 0;
-                else if (event.key === 'End')
-                    nextIndex = tabs.length - 1;
-                else
-                    return;
-                event.preventDefault();
-                tabs[nextIndex].focus();
-                tabs[nextIndex].click();
-            });
         });
     });
 }

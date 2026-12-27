@@ -1,17 +1,35 @@
 .examples {
-    background: var(--bg-primary);
-    border: 1px solid var(--border-default);
-    border-radius: var(--border-radius-xl);
+    max-width: 1100px;
     overflow: hidden;
-    max-width: 960px;
-    margin: 0 auto;
-    box-shadow: var(--shadow-lg);
+    background: #101821;
+    border: 1px solid #3a4a57;
+    border-radius: 3px;
+    box-shadow: 18px 18px 0 rgba(242, 161, 40, 0.12);
     transition: all var(--transition-default);
 }
 
 .examples:hover {
-    box-shadow: var(--shadow-xl), 0 0 40px rgba(49, 120, 198, 0.06);
-    border-color: rgba(48, 54, 61, 0.8);
+    border-color: #536777;
+    box-shadow: 18px 18px 0 rgba(242, 161, 40, 0.18);
+}
+
+.examples .tabs {
+    padding: 0 0.5rem;
+    border-bottom-color: #334654;
+}
+
+.examples .tab {
+    color: #8fa0ad;
+}
+
+.examples .tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.examples .tab.active {
+    color: #ffd078;
+    border-bottom-color: var(--accent-amber);
 }
 
 .examples__body {
@@ -21,51 +39,55 @@
 }
 
 .examples__code {
-    border-right: 1px solid var(--border-default);
+    border-right: 1px solid #334654;
     overflow: auto;
 }
 
 .examples__output {
     display: flex;
     flex-direction: column;
-    background: rgba(0, 0, 0, 0.15);
+    background: #16212b;
 }
 
 .examples__output-text {
     font-family: var(--font-mono);
     font-size: 0.875rem;
-    color: var(--accent-green);
-    white-space: pre-wrap;
+    color: #6fca9d;
     line-height: 1.7;
     margin: 0;
 }
 
 .examples__cta {
-    text-align: center;
-    margin: 1.75rem auto 0;
+    max-width: 1100px;
+    text-align: left;
+    margin: 1.75rem auto 0 0;
     font-size: 0.95rem;
     color: var(--text-secondary);
 }
 
 .examples__cta a {
-    color: var(--accent-neon);
+    color: #ffd078;
     font-weight: 500;
     text-decoration: none;
     transition: color var(--transition-default);
 }
 
 .examples__cta a:hover {
-    color: var(--text-primary);
+    color: #fff;
     text-decoration: underline;
 }
 
 @media (max-width: 768px) {
+    .examples {
+        box-shadow: 8px 8px 0 rgba(242, 161, 40, 0.14);
+    }
+
     .examples__body {
         grid-template-columns: 1fr;
     }
 
     .examples__code {
-        border-right: none;
+        border-right-width: 0;
         border-bottom: 1px solid var(--border-default);
     }
 }

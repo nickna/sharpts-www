@@ -118,6 +118,21 @@ describe('static site interactions', () => {
         expect(heroShell.getAttribute('aria-selected')).toBe('true');
     });
 
+    it('wraps keyboard focus and selection together on example tabs', () => {
+        const [first, last] = document.querySelectorAll<HTMLButtonElement>('[data-example-tab]');
+        for (const [key, from, to] of [
+            ['ArrowLeft', first, last],
+            ['ArrowRight', last, first],
+            ['End', first, last],
+            ['Home', last, first]
+        ] as const) {
+            from.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+            expect(document.activeElement).toBe(to);
+            expect(to.getAttribute('aria-selected')).toBe('true');
+            expect(from.tabIndex).toBe(-1);
+        }
+    });
+
     it('switches examples without replacing content', () => {
         const secondTab = document.querySelector<HTMLButtonElement>('[data-example-tab="2"]')!;
         secondTab.click();
