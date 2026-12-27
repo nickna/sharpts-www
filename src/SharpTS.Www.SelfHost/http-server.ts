@@ -17,11 +17,6 @@ import type { ExecutionHandle, Supervisor } from './supervisor-runtime';
 type LogField = string | number | boolean | null;
 type TimerHandle = ReturnType<typeof setTimeout>;
 
-interface DataChunk {
-    length: number;
-    toString(): string;
-}
-
 interface FileStat {
     size: number;
     mtimeMs: number;
@@ -35,7 +30,7 @@ interface HttpRequest {
     url?: string;
     socket: { remoteAddress?: string };
     destroy(): void;
-    on(event: 'data', listener: (chunk: DataChunk) => void): void;
+    on(event: 'data', listener: (chunk: Buffer) => void): void;
     on(event: string, listener: () => void): void;
 }
 
@@ -259,7 +254,8 @@ function readJsonBody(requestValue: unknown, response: HttpResponse, requestId: 
         return;
     }
 
-    let body = '';
+    // A request can split a UTF-8 character across network reads. Decode once at EOF.
+    const chunks: Buffer[] = [];
     let receivedBytes = 0;
     let settled = false;
     // SharpTS's timer declaration requires a localized Node callback adapter cast.
@@ -278,7 +274,7 @@ function readJsonBody(requestValue: unknown, response: HttpResponse, requestId: 
         logRequest(requestId, method, normalizedPath, 499, startedAt,
             { eventDetail: 'request_body_aborted' });
     });
-    request.on('data', (chunk: DataChunk) => {
+    request.on('data', (chunk: Buffer) => {
         if (settled) return;
         receivedBytes += chunk.length;
         if (receivedBytes > maxBodyBytes) {
@@ -289,18 +285,22 @@ function readJsonBody(requestValue: unknown, response: HttpResponse, requestId: 
             request.destroy();
             return;
         }
-        body += chunk.toString();
+        chunks.push(chunk);
     });
     request.on('end', () => {
         if (settled) return;
         settled = true;
         clearTimeout(timeout);
+        const body = Buffer.concat(chunks).toString('utf8');
+        let value: unknown;
         try {
-            completed(JSON.parse(body || '{}'));
+            value = JSON.parse(body || '{}');
         } catch {
             sendJson(response, requestId, method, normalizedPath, startedAt, 400,
                 { error: 'Malformed JSON body.' });
+            return;
         }
+        completed(value);
     });
 }
 

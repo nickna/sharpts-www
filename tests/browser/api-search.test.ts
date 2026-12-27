@@ -56,6 +56,50 @@ describe('API reference search', () => {
         expect(rankApiSearchResults(symbols, 'missing')).toEqual([]);
     });
 
+    it.each([
+        ['HTTP failure', new Response('', { status: 503 })],
+        ['missing fields', Response.json({ symbols: [{ name: 'Button' }] })],
+        ['malformed aliases', Response.json({ symbols: [{ ...symbols[0], aliases: [42] }] })]
+    ] as const)('keeps %s distinct from no matches and retries on Enter', async (_name, response) => {
+        const fetch = vi.fn().mockResolvedValueOnce(response).mockResolvedValueOnce(Response.json({ symbols }));
+        Object.defineProperty(window, 'fetch', { configurable: true, value: fetch });
+        initializeApiSearch(document, window);
+        const input = document.querySelector<HTMLInputElement>('[data-api-search-input]')!;
+        const list = document.querySelector<HTMLElement>('[data-api-search-results]')!;
+        const status = document.querySelector<HTMLElement>('[data-api-search-status]')!;
+        input.focus();
+        input.value = 'button';
+        input.dispatchEvent(new Event('input'));
+        await vi.waitFor(() => expect(status.textContent).toContain('temporarily unavailable'));
+        expect(fetch).toHaveBeenCalledOnce();
+        expect(list.hidden).toBe(true);
+        expect(input.getAttribute('aria-expanded')).toBe('false');
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        await vi.waitFor(() => expect(list.querySelector('code')?.textContent).toBe('Button'));
+        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(status.textContent).toContain('3 API results');
+    });
+
+    it('keeps a dismissed search closed when the index eventually arrives', async () => {
+        let resolve!: (response: Response) => void;
+        const fetch = vi.fn(
+            () =>
+                new Promise<Response>((done) => {
+                    resolve = done;
+                })
+        );
+        Object.defineProperty(window, 'fetch', { configurable: true, value: fetch });
+        initializeApiSearch(document, window);
+        const input = document.querySelector<HTMLInputElement>('[data-api-search-input]')!;
+        input.value = 'button';
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        resolve(Response.json({ symbols }));
+        await new Promise((done) => setTimeout(done, 0));
+        expect(input.getAttribute('aria-expanded')).toBe('false');
+        expect(document.querySelector<HTMLElement>('[data-api-search-results]')!.hidden).toBe(true);
+    });
+
     it('lazy-loads, renders an empty state, and exposes keyboard selection', async () => {
         const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ symbols }) }));
         Object.defineProperty(window, 'fetch', { configurable: true, value: fetch });

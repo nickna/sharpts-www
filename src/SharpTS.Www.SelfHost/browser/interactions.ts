@@ -5,16 +5,6 @@ import { initializeCopyButtons, initializeNavigation } from './navigation-copy';
 // also performs an explicit pass, which can do expensive highlighting twice.
 Prism.manual = true;
 
-function initializeLanguageSelectors(doc: Document): void {
-    doc.addEventListener('click', event => {
-        const keep = (event.target as Element | null)?.closest('details.lang-selector');
-        doc.querySelectorAll<HTMLDetailsElement>('details.lang-selector[open]').forEach(selector => {
-            if (selector !== keep)
-                selector.removeAttribute('open');
-        });
-    });
-}
-
 function initializeExamples(doc: Document): void {
     doc.querySelectorAll<HTMLElement>('[data-examples]').forEach(examples => {
         const tabs = Array.from(examples.querySelectorAll<HTMLButtonElement>('[data-example-tab]'));
@@ -212,7 +202,6 @@ export function initializeInteractions(doc: Document = document, win: Window = w
     };
 
     initialize('navigation', () => initializeNavigation(doc, win));
-    initialize('language selectors', () => initializeLanguageSelectors(doc));
     initialize('copy buttons', () => initializeCopyButtons(doc, win));
     initialize('installer selectors', () => initializeInstallerSelectors(doc));
     initialize('examples', () => initializeExamples(doc));

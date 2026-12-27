@@ -29,6 +29,12 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.playground__toolbar [hidden],
+.playground__timing[hidden] {
+    display: none;
 }
 
 .playground__preset {
