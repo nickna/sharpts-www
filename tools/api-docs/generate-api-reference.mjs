@@ -133,7 +133,10 @@ function typeParts(type, context, depth = 0) {
     const join = (values, separator) => {
         values.forEach((value, index) => {
             if (index) appendPart(parts, separator);
+            const wrap = (type.type === 'union' || type.type === 'intersection') && findSignatures(value).length > 0;
+            if (wrap) appendPart(parts, '(');
             for (const part of nested(value)) appendPart(parts, part.text, part.symbolId);
+            if (wrap) appendPart(parts, ')');
         });
     };
     switch (type.type) {
@@ -146,7 +149,7 @@ function typeParts(type, context, depth = 0) {
             break;
         case 'reference': {
             const targetId = typeof type.target === 'number' ? context.reflectionToSymbol.get(type.target) : undefined;
-            const symbolId = targetId || context.nameToSymbol.get(type.name);
+            const symbolId = type.refersToTypeParameter ? undefined : targetId || context.nameToSymbol.get(type.name);
             appendPart(parts, type.name || 'unknown', symbolId);
             if (type.typeArguments?.length) {
                 appendPart(parts, '<');
@@ -203,6 +206,8 @@ function typeParts(type, context, depth = 0) {
                     for (const part of nested(signature.type)) appendPart(parts, part.text, part.symbolId);
                 });
                 if (signatures.length > 1) appendPart(parts, ')');
+            } else if (!declaration.children?.length) {
+                appendPart(parts, '{}');
             } else {
                 appendPart(parts, '{ ');
                 (declaration.children || []).forEach((member, index) => {
@@ -273,12 +278,15 @@ function sourceFor(reflection, revision) {
     };
 }
 
-function signatureModel(signature, context, ownerSummary = '', reuseOwnerDescription = false) {
-    const typeParameters = (signature.typeParameter || []).map((parameter) => ({
+function typeParameterModels(reflection, context) {
+    return (reflection.typeParameters || []).map((parameter) => ({
         name: parameter.name,
         constraint: parameter.type ? typeParts(parameter.type, context) : undefined,
         default: parameter.default ? typeParts(parameter.default, context) : undefined
     }));
+}
+
+function signatureModel(signature, context, ownerSummary = '', reuseOwnerDescription = false) {
     const parameters = (signature.parameters || []).map((parameter) => ({
         name: parameter.name,
         optional: Boolean(parameter.flags?.isOptional),
@@ -289,7 +297,7 @@ function signatureModel(signature, context, ownerSummary = '', reuseOwnerDescrip
             (reuseOwnerDescription ? ownerSummary : '')
     }));
     return {
-        typeParameters,
+        typeParameters: typeParameterModels(signature, context),
         parameters,
         returns: {
             type: typeParts(signature.type, context),
@@ -418,21 +426,23 @@ function collectRelated(symbol) {
     const collectParts = (parts) => {
         for (const part of parts || []) if (part.symbolId && part.symbolId !== symbol.id) ids.add(part.symbolId);
     };
-    collectParts(symbol.type);
-    for (const signature of symbol.signatures) {
-        for (const parameter of signature.parameters) collectParts(parameter.type);
-        collectParts(signature.returns.type);
-        for (const parameter of signature.typeParameters) {
+    const collectTypeParameters = (parameters) => {
+        for (const parameter of parameters) {
             collectParts(parameter.constraint);
             collectParts(parameter.default);
         }
-    }
+    };
+    const collectSignature = (signature) => {
+        collectTypeParameters(signature.typeParameters);
+        for (const parameter of signature.parameters) collectParts(parameter.type);
+        collectParts(signature.returns.type);
+    };
+    collectParts(symbol.type);
+    collectTypeParameters(symbol.typeParameters);
+    for (const signature of symbol.signatures) collectSignature(signature);
     for (const member of symbol.members) {
         collectParts(member.type);
-        for (const signature of member.signatures) {
-            for (const parameter of signature.parameters) collectParts(parameter.type);
-            collectParts(signature.returns.type);
-        }
+        for (const signature of member.signatures) collectSignature(signature);
     }
     return [...ids].sort();
 }
@@ -544,6 +554,7 @@ export function normalizeCatalog({
             throws: commentRichTags(reflection, '@throws'),
             defaultValue: documentedDefault(reflection),
             aliases: control ? [control.adapter, isProps ? `${control.kind} props` : control.propsType] : [],
+            typeParameters: typeParameterModels(reflection, context),
             type,
             enumValues: literalUnionValues(reflection.type),
             signatures: signatures.map((signature) => signatureModel(

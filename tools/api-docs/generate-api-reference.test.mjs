@@ -26,7 +26,7 @@ function fixture() {
             { tag: '@throws', content: [{ kind: 'text', text: 'When the value cannot be mapped.' }] },
             { tag: '@example', content: [{ kind: 'code', text: 'const mapped = mapValue("one");\nconsole.log(mapped);' }] }
         ] : []),
-        typeParameter: [{ name: 'T', type: { type: 'intrinsic', name: 'unknown' } }],
+        typeParameters: [{ name: 'T', variant: 'typeParam', type: { type: 'intrinsic', name: 'unknown' } }],
         parameters: [{ name: 'value', flags: {}, type: parameterType }],
         type: returnType,
         sources: [{ fileName: 'runtime.ts', line: 10 }]
@@ -193,6 +193,46 @@ test('normalizes controls, generics, overloads, unions, source links, and duplic
     assert.deepEqual(catalog.metadata.entryPoints,
         ['index', 'testing', 'devtools', 'jsx-runtime', 'jsx-dev-runtime']);
     assert.deepEqual(catalog.metadata.excludedEntryPoints, []);
+});
+
+test('keeps declaration and call generics distinct and links only references to exported types', () => {
+    const input = fixture();
+    const parameter = (name) => ({ type: 'reference', name, refersToTypeParameter: true });
+    input.typedoc.children[0].children.push({
+        id: 20,
+        name: 'Mapper',
+        kind: 2097152,
+        comment: summary('Maps a selected mode.'),
+        typeParameters: [{
+            name: 'T', variant: 'typeParam',
+            type: { type: 'reference', name: 'Mode', target: 7 },
+            default: { type: 'literal', value: 'safe' }
+        }],
+        type: {
+            type: 'reflection',
+            declaration: {
+                signatures: [{
+                    kind: 4096,
+                    variant: 'signature',
+                    typeParameters: [{ name: 'Button', variant: 'typeParam', type: parameter('T') }],
+                    parameters: [{ name: 'value', type: parameter('Button') }],
+                    type: parameter('Button')
+                }]
+            }
+        }
+    });
+    const { catalog } = normalizeCatalog(input);
+    const mapper = catalog.symbols.find(symbol => symbol.name === 'Mapper');
+    assert.deepEqual(mapper.typeParameters, [{
+        name: 'T',
+        constraint: [{ text: 'Mode', symbolId: 'index:Mode' }],
+        default: [{ text: '"safe"' }]
+    }]);
+    assert.deepEqual(mapper.signatures[0].typeParameters, [{
+        name: 'Button', constraint: [{ text: 'T' }], default: undefined
+    }]);
+    assert.deepEqual(mapper.signatures[0].returns.type, [{ text: 'Button' }]);
+    assert.deepEqual(mapper.related, ['index:Mode']);
 });
 
 test('uses the exact release version or pinned revision instead of the source package placeholder', () => {

@@ -14,12 +14,14 @@ export interface ApiReferenceParameter {
     description: string;
 }
 
+export interface ApiReferenceTypeParameter {
+    name: string;
+    constraint?: ApiReferenceTypePart[];
+    default?: ApiReferenceTypePart[];
+}
+
 export interface ApiReferenceSignature {
-    typeParameters: {
-        name: string;
-        constraint?: ApiReferenceTypePart[];
-        default?: ApiReferenceTypePart[];
-    }[];
+    typeParameters: ApiReferenceTypeParameter[];
     parameters: ApiReferenceParameter[];
     returns: {
         type: ApiReferenceTypePart[];
@@ -67,6 +69,7 @@ export interface ApiReferenceSymbol {
     throws: string[];
     defaultValue?: unknown;
     aliases: string[];
+    typeParameters: ApiReferenceTypeParameter[];
     type?: ApiReferenceTypePart[];
     enumValues?: unknown[];
     signatures: ApiReferenceSignature[];
