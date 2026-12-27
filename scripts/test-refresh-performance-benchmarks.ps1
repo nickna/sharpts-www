@@ -121,12 +121,26 @@ $snapshot = [ordered]@{
         ) }
     }
     methodology = [ordered]@{
-        harnessVersion = if ($mode -eq 'unsupported-methodology') { 99 } else { 2 }
-        id = if ($mode -eq 'unsupported-methodology') { 'unsupported-v99' } else { 'performance-now-confirmed-probe-auto-batched-v2' }
+        harnessVersion = 4
+        id = 'performance-now-confirmed-batches-v4'
         timingScope = 'inProcessWorkload'
         clock = 'performance.now'
+        validation = [ordered]@{ mode = 'optionalExpectedNumericResult'; timing = 'beforeAndAfterSampling' }
+        sampling = [ordered]@{ reportedDecimalPlaces = 7 }
     }
     cases = @([ordered]@{ id = 'fixture/case?n=1'; runtimes = $runtimes })
+}
+switch ($mode) {
+    'legacy-methodology' {
+        $snapshot.methodology.harnessVersion = 2
+        $snapshot.methodology.id = 'performance-now-confirmed-probe-auto-batched-v2'
+        $snapshot.methodology.Remove('validation')
+        $snapshot.methodology.Remove('sampling')
+    }
+    'unsupported-methodology' { $snapshot.methodology.harnessVersion = 99 }
+    'mismatched-methodology' { $snapshot.methodology.harnessVersion = 3 }
+    'incorrect-validation' { $snapshot.methodology.validation.timing = 'duringSampling' }
+    'incorrect-precision' { $snapshot.methodology.sampling.reportedDecimalPlaces = 4 }
 }
 $json = $snapshot | ConvertTo-Json -Depth 12
 [IO.File]::WriteAllText((Join-Path $OutputDirectory 'snapshot.json'), $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
@@ -200,7 +214,8 @@ foreach ($item in $Path) {
         'Successful refresh did not publish the candidate.'
 
     foreach ($failureMode in @('runner-failure', 'missing-output', 'invalid-json', 'validator-failure',
-        'staged-validator-failure', 'dirty-metadata', 'revision-mismatch', 'unsupported-methodology')) {
+        'staged-validator-failure', 'dirty-metadata', 'revision-mismatch', 'unsupported-methodology',
+        'mismatched-methodology', 'incorrect-validation', 'incorrect-precision')) {
         Reset-CanonicalSnapshot
         $before = [IO.File]::ReadAllBytes($canonicalSnapshot)
         $failure = Invoke-Refresh $failureMode
@@ -283,7 +298,7 @@ foreach ($item in $Path) {
         $canonicalRelative, 'sharpts-source.env'))
     [void](Invoke-Git @('-C', $sharpTsRoot, 'checkout', '--detach', $fixtureRevision))
 
-    $tagRefresh = Invoke-Refresh 'success' @('-Tag', 'v1.2.3')
+    $tagRefresh = Invoke-Refresh 'legacy-methodology' @('-Tag', 'v1.2.3')
     Assert-True $tagRefresh.Succeeded "Tagged-source refresh failed:`n$($tagRefresh.Output)"
     Assert-Contains ([IO.File]::ReadAllText($pinnedPath)) 'SHARPTS_RELEASE_VERSION=1.2.3' `
         'Tagged-source refresh did not set the release version.'

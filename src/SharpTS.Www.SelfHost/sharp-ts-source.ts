@@ -40,7 +40,7 @@ export function parseSharpTsSourceSettings(source: string): SharpTsSourceIdentit
     const releaseVersion = values.SHARPTS_RELEASE_VERSION || null;
     if (releaseVersion !== null && !isSharpTsReleaseVersion(releaseVersion))
         throw new Error('SHARPTS_RELEASE_VERSION must be empty or a semantic version without a v prefix');
-    const displayVersion = releaseVersion === null ? revision.slice(0, 12) : releaseVersion;
+    const displayVersion: string = releaseVersion === null ? revision.slice(0, 12) : releaseVersion;
     return {
         revision,
         releaseVersion,
