@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { precompressSite } from './precompress.mjs';
 import { verifySharpTsSource } from './verify-sharpts-source.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
@@ -277,6 +278,7 @@ try {
     fs.rmSync(docsExamplesRoot, { recursive: true, force: true });
 
     fs.rmSync(browserRoot, { recursive: true, force: true });
+    precompressSite(publicRoot);
     removeBuildDirectory(outputRoot);
     fs.renameSync(stagingRoot, outputRoot);
     staged = false;

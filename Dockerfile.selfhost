@@ -3,7 +3,7 @@ FROM node:26-bookworm-slim AS browser-build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci
-COPY scripts/build-browser.mjs scripts/build-browser.mjs
+COPY scripts/build-browser.mjs scripts/precompress.mjs scripts/
 COPY src/SharpTS.Www.SelfHost/browser/ src/SharpTS.Www.SelfHost/browser/
 COPY src/SharpTS.Www.Shared/ src/SharpTS.Www.Shared/
 RUN SHARPTS_WWW_BROWSER_OUTPUT=/browser-assets npm run build:browser
@@ -99,6 +99,12 @@ RUN set -eu; \
     test -f /app/public/setup.ps1; \
     cp sharpts-source.env /app/sharpts-source.env
 
+FROM node:26-bookworm-slim AS compressed
+WORKDIR /src
+COPY scripts/precompress.mjs scripts/
+COPY --from=build /app /app
+RUN node scripts/precompress.mjs /app/public
+
 FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
 WORKDIR /app
 
@@ -106,7 +112,7 @@ LABEL org.opencontainers.image.source="https://github.com/nickna/sharpts-www" \
       org.opencontainers.image.licenses="MIT" \
       io.sharpts.runtime.source="https://github.com/nickna/SharpTS"
 
-COPY --from=build /app/ ./
+COPY --from=compressed /app/ ./
 
 ENV SHARPTS_WWW_HOST=0.0.0.0
 ENV SHARPTS_WWW_WORKER_PATH=/app/worker/SharpTS.Www.Worker

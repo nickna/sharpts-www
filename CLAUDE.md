@@ -34,9 +34,11 @@ HTML, localization, CSS, and server changes require rebuilding that bundle.
 Primary checks:
 
 ```powershell
+npm ci
+npm run verify
 .\scripts\build-self-host.ps1 -Configuration Debug
 .\scripts\test-generated-site.ps1
-npm run verify:browser # requires a completed self-host build
+npm run test:browser-bundle
 npm run test:e2e       # requires the Playwright Chromium runtime
 ```
 

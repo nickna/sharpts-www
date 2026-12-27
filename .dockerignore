@@ -5,7 +5,7 @@
 .claude
 artifacts
 lib/SharpTS
-node_modules
+**/node_modules
 playwright-report
 test-results
 bin

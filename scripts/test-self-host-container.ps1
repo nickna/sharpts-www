@@ -268,13 +268,19 @@ try {
         "Browser vendor CSS bundle did not return HTTP 200."
 
     $curlCommand = if ($IsWindows) { 'curl.exe' } else { 'curl' }
-    $compressedHeaders = @(& $curlCommand --silent --show-error --head `
-        --header 'Accept-Encoding: br' "$origin$browserJavaScriptPath") -join "`n"
-    Assert-True ($LASTEXITCODE -eq 0) 'Compressed browser asset probe failed.'
-    Assert-True ($compressedHeaders -match '(?im)^Content-Encoding:\s*br\s*$') `
-        'Fingerprint-named JavaScript was not served from its Brotli asset.'
-    Assert-True ($compressedHeaders -match '(?im)^Vary:\s*Accept-Encoding\s*$') `
-        'Compressed browser asset is missing Vary: Accept-Encoding.'
+    foreach ($file in @($browserJavaScriptPath, "/$($siteManifest.stylesheet)", '/site-manifest.json',
+        '/conformance', '/performance', '/docs/api/search-index.json')) {
+        $compressedHeaders = @(& $curlCommand --silent --show-error --head --header 'Accept-Encoding: br' "$origin$file") -join "`n"
+        Assert-True ($LASTEXITCODE -eq 0) "Compressed asset probe failed for $file."
+        Assert-True ($compressedHeaders -match '(?im)^Content-Encoding:\s*br\s*$') `
+            "Missing Brotli representation for $file."
+        Assert-True ($compressedHeaders -match '(?im)^Vary:\s*Accept-Encoding\s*$') `
+            "Missing Vary header for $file."
+    }
+    $gzipHeaders = @(& $curlCommand --silent --show-error --head --header 'Accept-Encoding: gzip, br;q=0' "$origin/site-manifest.json") -join "`n"
+    Assert-True ($LASTEXITCODE -eq 0) 'Manifest encoding probe failed.'
+    Assert-True ($gzipHeaders -match '(?im)^Content-Encoding:\s*gzip\s*$') 'Brotli exclusion was ignored.'
+    Assert-True ($gzipHeaders -match '(?im)^Cache-Control:.*must-revalidate') 'The manifest must revalidate.'
 
     $encodedPath = Invoke-TestRequest -Method Get -Path "/%2e%2e/Dockerfile.selfhost"
     Assert-True (@(400, 404) -contains [int]$encodedPath.StatusCode) `
