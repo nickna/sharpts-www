@@ -451,10 +451,9 @@ test('API reference renders structured symbols and keyboard-searches the generat
     const search = page.locator('[data-api-search-input]');
     await search.fill('button');
     const options = page.locator('[data-api-search-results] [role="option"]');
-    const optionCount = await options.count();
-    expect(optionCount).toBeGreaterThan(0);
-    expect(optionCount).toBeLessThanOrEqual(10);
+    // The index is fetched on focus. Wait for the first match before counting.
     await expect(options.first().locator('code')).toHaveText('Button');
+    expect(await options.count()).toBeLessThanOrEqual(10);
     await search.press('ArrowDown');
     await expect(search).toHaveAttribute('aria-activedescendant', 'api-search-option-0');
     await search.press('Enter');

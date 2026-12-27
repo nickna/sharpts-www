@@ -6,7 +6,9 @@ describe('static site interactions', () => {
         document.body.innerHTML = `
           <header class="nav" data-nav>
             <a class="nav__logo" href="/"></a>
-            <nav class="nav__links" data-nav-links><a href="#features">Features</a></nav>
+            <nav class="nav__links" data-nav-links><a href="#features">Features</a>
+              <details class="lang-selector"><summary>Language</summary><a href="/es">Español</a></details>
+            </nav>
             <button data-nav-toggle aria-expanded="false"></button>
           </header>
           <div class="code-block"><button data-copy-button data-copy-label="Copy" data-copied-label="Copied"><span>Copy</span></button><code>const safe = true;</code></div>
@@ -41,10 +43,28 @@ describe('static site interactions', () => {
         toggle.click();
         expect(toggle.getAttribute('aria-expanded')).toBe('true');
         expect(links.classList.contains('nav__links--open')).toBe(true);
+        expect(document.activeElement).toBe(links.querySelector('a'));
 
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         expect(toggle.getAttribute('aria-expanded')).toBe('false');
         expect(links.classList.contains('nav__links--open')).toBe(false);
+        expect(document.activeElement).toBe(toggle);
+    });
+
+    it('dismisses the language menu before its parent and closes navigation when focus leaves', () => {
+        const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
+        const language = document.querySelector<HTMLDetailsElement>('details.lang-selector')!;
+        toggle.click();
+        language.open = true;
+        language.querySelector('a')!.focus();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(language.open).toBe(false);
+        expect(document.activeElement).toBe(language.querySelector('summary'));
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        const outside = document.querySelector<HTMLButtonElement>('[data-copy-button]')!;
+        outside.focus();
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(outside);
     });
 
     it('copies the adjacent code and restores localized feedback', async () => {

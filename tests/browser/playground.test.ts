@@ -19,6 +19,8 @@ function playgroundMarkup(): HTMLElement {
       data-phase-load-name="Load" data-phase-load-description="Load details"
       data-phase-execute-name="Execute" data-phase-execute-description="Execute details">
       <select data-playground-preset><option value="">Preset</option></select>
+      <span data-playground-preset-status data-unavailable="Presets unavailable."></span>
+      <button data-playground-preset-retry hidden>Retry</button>
       <button data-playground-mode="interpret"></button><button data-playground-mode="compile"></button>
       <button data-playground-clear></button><button data-playground-run aria-busy="false"></button>
       <div id="playground-editor"><textarea data-playground-editor>initial</textarea></div>
@@ -42,6 +44,71 @@ describe('playground controller', () => {
         expect(adapter.getValue()).toBe('updated');
         expect(['codemirror', 'textarea']).toContain(adapter.kind);
         adapter.destroy();
+    });
+
+    it('uses the live textarea while the CodeMirror chunk loads and preserves edits during the upgrade', async () => {
+        const container = playgroundMarkup().querySelector<HTMLElement>('#playground-editor')!;
+        const textarea = container.querySelector('textarea')!;
+        const adapter = createEditor(container);
+        expect(adapter.kind).toBe('textarea');
+        textarea.value = 'edited during download';
+        textarea.focus();
+        textarea.setSelectionRange(2, 6);
+        await vi.waitFor(() => expect(adapter.kind).toBe('codemirror'));
+        expect(adapter.getValue()).toBe('edited during download');
+        expect(textarea.hidden).toBe(true);
+        expect(document.activeElement).toBe(container.querySelector('.cm-content'));
+        adapter.setValue('second edit');
+        adapter.destroy();
+        expect(textarea.hidden).toBe(false);
+        expect(textarea.value).toBe('second edit');
+    });
+
+    it('retains the textarea after a failed CodeMirror import', async () => {
+        const container = playgroundMarkup().querySelector<HTMLElement>('#playground-editor')!;
+        const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const adapter = createEditor(container, async () => {
+            throw new Error('chunk unavailable');
+        });
+        await vi.waitFor(() => expect(warning).toHaveBeenCalledOnce());
+        expect(adapter.kind).toBe('textarea');
+        adapter.setValue('edited');
+        expect(container.querySelector('textarea')!.value).toBe('edited');
+        expect(container.querySelector('textarea')!.hidden).toBe(false);
+    });
+
+    it.each([
+        ['HTTP failure', new Response('', { status: 503 })],
+        ['empty array', Response.json([])],
+        ['malformed data', Response.json([{ name: 'Example' }])],
+        ['invalid JSON', new Response('not JSON')]
+    ] as const)('disables unusable presets on %s and retries without resetting edits', async (_name, response) => {
+        const root = playgroundMarkup();
+        const editor = createFakeEditor('custom source');
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce(response)
+            .mockResolvedValueOnce(Response.json([{ name: 'Hello', description: 'Example', source: 'hello()' }]));
+        await initializePlayground(root, { createEditor: () => editor, fetch: fetchMock });
+        const select = root.querySelector<HTMLSelectElement>('[data-playground-preset]')!;
+        const retry = root.querySelector<HTMLButtonElement>('[data-playground-preset-retry]')!;
+        const status = root.querySelector<HTMLElement>('[data-playground-preset-status]')!;
+        expect(select.disabled).toBe(true);
+        expect(retry.hidden).toBe(false);
+        expect(status.textContent).toBe('Presets unavailable.');
+        expect(root.querySelector<HTMLButtonElement>('[data-playground-run]')!.disabled).toBe(false);
+        retry.focus();
+        retry.click();
+        retry.click();
+        await vi.waitFor(() => expect(select.disabled).toBe(false));
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(retry.hidden).toBe(true);
+        expect(status.textContent).toBe('');
+        expect(document.activeElement).toBe(select);
+        expect(editor.value).toBe('custom source');
+        select.value = 'Hello';
+        select.dispatchEvent(new Event('change'));
+        expect(editor.value).toBe('hello()');
     });
 
     it('formats phase durations adaptively', () => {

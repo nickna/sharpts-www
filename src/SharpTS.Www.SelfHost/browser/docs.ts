@@ -14,6 +14,15 @@ export interface ApiSearchSymbol {
     route: string;
 }
 
+function isSearchSymbol(value: unknown): value is ApiSearchSymbol {
+    const item = value as Partial<ApiSearchSymbol> | null;
+    return typeof item?.id === 'string' && typeof item.name === 'string' &&
+        typeof item.category === 'string' && typeof item.summary === 'string' &&
+        typeof item.kind === 'string' && typeof item.route === 'string' &&
+        item.route.startsWith('/docs/api/') && Array.isArray(item.aliases) &&
+        item.aliases.every(alias => typeof alias === 'string');
+}
+
 function matchScore(symbol: ApiSearchSymbol, query: string): number | null {
     const name = symbol.name.toLocaleLowerCase();
     if (name === query) return 0;
@@ -51,28 +60,10 @@ export function initializeApiSearch(doc: Document = document, win: Window = wind
     if (!root || !input || !list || !status || !source) return;
 
     let symbols: ApiSearchSymbol[] | null = null;
-    let loading: Promise<ApiSearchSymbol[]> | null = null;
+    let loading = false;
+    let searching = false;
     let results: ApiSearchSymbol[] = [];
     let active = -1;
-
-    const load = (): Promise<ApiSearchSymbol[]> => {
-        if (symbols) return Promise.resolve(symbols);
-        if (loading) return loading;
-        status.textContent = 'Loading API index…';
-        loading = win.fetch(source).then(response => {
-            if (!response.ok) throw new Error('API search index request failed.');
-            return response.json();
-        }).then((payload: { symbols?: ApiSearchSymbol[] }) => {
-            if (!Array.isArray(payload.symbols)) throw new Error('API search index is malformed.');
-            symbols = payload.symbols;
-            status.textContent = '';
-            return symbols;
-        }).catch(() => {
-            status.textContent = 'API search is temporarily unavailable.';
-            return [];
-        });
-        return loading;
-    };
 
     const setActive = (index: number): void => {
         active = index;
@@ -88,17 +79,19 @@ export function initializeApiSearch(doc: Document = document, win: Window = wind
     };
 
     const close = (): void => {
+        searching = false;
+        results = [];
+        status.textContent = '';
         list.hidden = true;
         input.setAttribute('aria-expanded', 'false');
         setActive(-1);
     };
 
-    const render = (): void => {
+    const render = (index: ApiSearchSymbol[]): void => {
         list.replaceChildren();
-        results = rankApiSearchResults(symbols || [], input.value);
-        active = -1;
+        results = rankApiSearchResults(index, input.value);
+        setActive(-1);
         if (!input.value.trim()) {
-            status.textContent = '';
             close();
             return;
         }
@@ -132,11 +125,43 @@ export function initializeApiSearch(doc: Document = document, win: Window = wind
         input.setAttribute('aria-expanded', 'true');
     };
 
-    input.addEventListener('focus', () => { void load(); });
-    input.addEventListener('input', () => { void load().then(render); });
+    const search = async (): Promise<void> => {
+        searching = true;
+        if (loading) return;
+        if (!symbols) {
+            status.textContent = 'Loading API index…';
+            loading = true;
+            try {
+                const response = await win.fetch(source);
+                const payload = response.ok ? await response.json() : null;
+                if (!Array.isArray(payload?.symbols) || !payload.symbols.every(isSearchSymbol))
+                    throw new Error('API search index is unavailable or malformed.');
+                symbols = payload.symbols as ApiSearchSymbol[];
+            } catch {
+                if (searching) {
+                    close();
+                    status.textContent = 'API search is temporarily unavailable. Press Enter to retry.';
+                }
+                return;
+            } finally {
+                loading = false;
+            }
+        }
+        // An outstanding request may finish after Escape or an outside click.
+        if (searching) render(symbols);
+    };
+
+    input.addEventListener('focus', () => { void search(); });
+    input.addEventListener('input', () => { void search(); });
     input.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
+            event.preventDefault();
             close();
+            return;
+        }
+        if (event.key === 'Enter' && !symbols) {
+            event.preventDefault();
+            void search();
             return;
         }
         if (!results.length || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter')) return;
