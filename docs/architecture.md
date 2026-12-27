@@ -11,12 +11,23 @@ for the language itself.
 server.ts + supervisor.ts ── SharpTS AOT compiler ──> HTTP server DLL
 worker.ts                  ── SharpTS AOT compiler ──> worker executable
 site modules + JSON        ── SharpTS interpreter ──> localized HTML/CSS
-browser/site.ts            ── TypeScript + esbuild ──> split browser JS/CSS
+browser/site-entry.ts            ── TypeScript + esbuild ──> split browser JS/CSS
 ```
 
 The build assembles those outputs under `artifacts/self-host`. Development and
 production both run that same bundle: .NET Aspire provides local orchestration,
 while `Dockerfile.selfhost` creates the Linux production image.
+
+The Node build scripts and SharpTS generator share the parser in
+`src/SharpTS.Www.SelfHost/sharp-ts-source.ts`. It validates the
+[source pin](configuration.md#sharpts-source-pin) used for API extraction,
+compiler builds, documentation and conformance. Published benchmark evidence
+may come from the pinned commit or a verified ancestor and retains its own
+run revision.
+
+Page renderers share the HTML head, navigation, assets and metadata in
+`site-layout.ts`. Editorial and API pages also use `docs-layout.ts` for the
+documentation shell. Each page family owns its body and component styles.
 
 ## Runtime components
 
@@ -75,7 +86,7 @@ runtime types. The browser and supervisor validate JSON again before use.
 
 The generator is separated into path/configuration, localization, safe HTML,
 filesystem, validation/build, and page-markup modules. Each of the five culture
-directories contains `common.json`, `home.json`, and `conformance.json`.
+directories contains `common.json`, `home.json`, `conformance.json` and `performance.json`.
 English defines the recursive dotted-key shape; every leaf
 must be a string, and French, Spanish, German, and Simplified Chinese must have
 identical keys and named-placeholder sets. Catalogs are read with

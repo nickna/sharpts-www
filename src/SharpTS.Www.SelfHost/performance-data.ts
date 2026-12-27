@@ -3,7 +3,7 @@ import type { RuntimeValue } from '../SharpTS.Www.Shared/performance';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { normalizeNewlines } from './site-html';
+import { isSharpTsRevision, loadSharpTsSource } from './sharp-ts-source';
 
 export type PerformanceDirection = 'lowerIsBetter' | 'higherIsBetter';
 export type PerformanceUnit = 'milliseconds' | 'nanoseconds' | 'bytes' |
@@ -155,7 +155,6 @@ const crossRuntimeSchema =
     'https://raw.githubusercontent.com/nickna/SharpTS/main/benchmarks/cross-runtime/snapshot-v1.schema.json';
 const publicSchema =
     'https://raw.githubusercontent.com/nickna/SharpTS/main/benchmarks/snapshots/snapshot-v2.schema.json';
-const revisionPattern = /^[0-9a-f]{40}$/;
 const casePattern = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\?n=[0-9.eE+-]+$/;
 const normalizedCasePattern = /^[a-z0-9][a-z0-9%.-]*\/[a-z0-9][a-z0-9%.-]*(\?.+)?$/;
 
@@ -206,7 +205,7 @@ function date(value: unknown, description: string): string {
 function revision(value: unknown, description: string, expected: string, matches: RevisionMatcher): Revision {
     const result = record(value, description);
     const commit = string(result.commit, description + '.commit');
-    if (!revisionPattern.test(commit)) fail(description + '.commit must be a lowercase 40-character SHA');
+    if (!isSharpTsRevision(commit)) fail(description + '.commit must be a lowercase 40-character SHA');
     if (typeof result.dirty !== 'boolean') fail(description + '.dirty must be boolean');
     if (result.dirty) fail(description + ' records a dirty SharpTS checkout');
     if (!matches(commit, expected))
@@ -426,7 +425,7 @@ function validateNormalizedRun(value: unknown, expectedRevision: string,
 
 export function parsePerformanceSnapshot(value: unknown, expectedRevision: string,
     matches: RevisionMatcher = (candidate, expected) => candidate === expected): PerformanceData {
-    if (!revisionPattern.test(expectedRevision))
+    if (!isSharpTsRevision(expectedRevision))
         fail('expected SharpTS revision must be a lowercase 40-character SHA');
     const root = record(value, 'snapshot root');
     if (root.$schema === crossRuntimeSchema && root.schemaVersion === 1) {
@@ -481,13 +480,6 @@ export function parsePerformanceSnapshot(value: unknown, expectedRevision: strin
     };
 }
 
-function readSourceRevision(repoRoot: string): string {
-    const source = normalizeNewlines(String(fs.readFileSync(path.join(repoRoot, 'sharpts-source.env'), 'utf8')));
-    const match = /^SHARPTS_SOURCE_REVISION=([0-9a-f]{40})$/m.exec(source);
-    if (!match) fail('sharpts-source.env has no valid SHARPTS_SOURCE_REVISION');
-    return match[1];
-}
-
 function isPinnedHistory(repoRoot: string, candidate: string, expected: string): boolean {
     if (candidate === expected) return true;
     try {
@@ -500,7 +492,7 @@ function isPinnedHistory(repoRoot: string, candidate: string, expected: string):
     }
 }
 
-export function loadPerformanceData(repoRoot: string): PerformanceData {
+export function loadPerformanceData(repoRoot: string, source = loadSharpTsSource(repoRoot)): PerformanceData {
     const snapshotPath = path.join(repoRoot, 'benchmarks', 'cross-runtime', 'snapshots', 'latest.json');
     if (!fs.existsSync(snapshotPath)) fail('no website-owned benchmark snapshot found at ' + snapshotPath);
     let value: unknown;
@@ -509,8 +501,7 @@ export function loadPerformanceData(repoRoot: string): PerformanceData {
     } catch (error) {
         fail('cannot parse ' + snapshotPath + ': ' + String(error));
     }
-    const expectedRevision = readSourceRevision(repoRoot);
-    return parsePerformanceSnapshot(value, expectedRevision,
+    return parsePerformanceSnapshot(value, source.revision,
         (candidate, expected) => isPinnedHistory(repoRoot, candidate, expected));
 }
 

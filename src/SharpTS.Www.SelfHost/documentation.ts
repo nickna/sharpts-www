@@ -149,7 +149,8 @@ export function validateDocumentationLinks(articles: LoadedDocumentationArticle[
     }
 }
 
-export function loadDocumentation(repoRoot: string, docsRoot: string, extraRoutes: string[] = []): LoadedDocumentation {
+export function loadDocumentation(repoRoot: string, docsRoot: string, extraRoutes: string[] = [],
+    sharpTsSource: SharpTsSourceIdentity = loadSharpTsSource(repoRoot)): LoadedDocumentation {
     validateDocumentationManifest(documentationManifest);
     const all = documentationManifest.map(metadata => {
         const sourcePath = path.join(docsRoot, ...metadata.slug.split('/')) + (metadata.slug === 'index' ? '.md' : '.md');
@@ -172,5 +173,5 @@ export function loadDocumentation(repoRoot: string, docsRoot: string, extraRoute
             examples.push(example);
         }
     }
-    return { all, published, examples, sharpTsSource: loadSharpTsSource(repoRoot) };
+    return { all, published, examples, sharpTsSource };
 }

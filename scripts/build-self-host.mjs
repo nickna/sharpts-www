@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { verifySharpTsSource } from './verify-sharpts-source.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const artifactRoot = path.join(repoRoot, 'artifacts');
@@ -10,17 +11,6 @@ const stagingRoot = path.join(artifactRoot, 'self-host-staging');
 function option(name, fallback) {
     const index = process.argv.indexOf(name);
     return index >= 0 ? process.argv[index + 1] : fallback;
-}
-
-function loadSourceSettings() {
-    const source = fs.readFileSync(path.join(repoRoot, 'sharpts-source.env'), 'utf8');
-    return Object.fromEntries(
-        source
-            .split(/\r?\n/)
-            .map((line) => line.trim())
-            .filter((line) => line && !line.startsWith('#'))
-            .map((line) => line.split('=', 2))
-    );
 }
 
 function run(command, args, environment = {}, input = undefined, workingDirectory = repoRoot) {
@@ -92,13 +82,10 @@ const project = path.resolve(repoRoot, option('--sharpts-project', 'lib/SharpTS/
 if (!project.startsWith(`${repoRoot}${path.sep}`) || !fs.existsSync(project))
     throw new Error(`SharpTS project must be an existing file inside the repository: ${project}`);
 
-const sourceVerificationArguments = ['scripts/verify-sharpts-source.mjs'];
-if (allowDirtySharpTS) sourceVerificationArguments.push('--allow-dirty-sharpts');
-requireSuccessful(run('node', sourceVerificationArguments), 'SharpTS source verification');
-const settings = loadSourceSettings();
+const { revision } = verifySharpTsSource(repoRoot, allowDirtySharpTS);
 const buildProperties = [
-    `-p:MinVerVersionOverride=0.0.0-local+${settings.SHARPTS_SOURCE_REVISION}`,
-    `-p:SourceRevisionId=${settings.SHARPTS_SOURCE_REVISION}`,
+    `-p:MinVerVersionOverride=0.0.0-local+${revision}`,
+    `-p:SourceRevisionId=${revision}`,
     '-p:EnableSourceLink=false',
     '-p:EnableSourceControlManagerQueries=false',
     '-p:PublishRepositoryUrl=false'

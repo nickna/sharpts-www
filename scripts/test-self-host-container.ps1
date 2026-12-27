@@ -82,10 +82,9 @@ if (-not $SkipBuild) {
 }
 
 $imageSharpTsSource = (& docker run --rm --entrypoint cat $Image /app/sharpts-source.env) -join "`n"
-Assert-True ($imageSharpTsSource -match '(?m)^SHARPTS_SOURCE_REVISION=[0-9a-f]{40}$') `
-    "Image does not record the resolved SharpTS main commit: '$imageSharpTsSource'."
-Assert-True ($imageSharpTsSource -match '(?m)^SHARPTS_RELEASE_VERSION=(?:[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)?$') `
-    "Image does not record the SharpTS release identity: '$imageSharpTsSource'."
+$pinnedSharpTsSource = (Get-Content -LiteralPath (Join-Path $repoRoot 'sharpts-source.env')) -join "`n"
+Assert-True ($LASTEXITCODE -eq 0 -and $imageSharpTsSource -ceq $pinnedSharpTsSource) `
+    'The image source identity must match the repository pin in sharpts-source.env.'
 
 $containerStarted = $false
 try {

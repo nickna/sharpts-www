@@ -18,7 +18,7 @@ If you already cloned without submodules, run:
 git submodule update --init --recursive
 ```
 
-You need the .NET 10 SDK and Node.js 22 or newer. Start the complete development
+You need the .NET 10 SDK and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+. Start the complete development
 topology with `scripts/run.ps1` on Windows or `scripts/run.sh` on Linux/macOS.
 The [architecture guide](docs/architecture.md) explains the build and runtime
 boundaries in more detail.
@@ -35,7 +35,8 @@ Three different TypeScript environments intentionally coexist:
 
 Do not edit files under `artifacts/`; they are disposable build output. Changes
 to the SharpTS language implementation belong in the upstream SharpTS repository
-and should reach this repository by updating the submodule commit.
+and should reach this repository by updating the submodule commit and the
+[source pin](docs/configuration.md#sharpts-source-pin) together.
 
 ## Keep changes safe and reviewable
 
@@ -53,7 +54,7 @@ and should reach this repository by updating the submodule commit.
 
 ## Localization
 
-Localization lives in `locales/<culture>/{common,home,how-it-works,conformance}.json`.
+Localization lives in `locales/<culture>/{common,home,conformance,performance}.json`.
 Every dotted English message key must exist in French, Spanish, German, and
 Simplified Chinese. The generator validates recursive key parity, string leaves,
 and identical named-placeholder sets before emitting path-based routes (`/`,

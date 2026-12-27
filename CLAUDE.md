@@ -101,11 +101,11 @@ the generator and browser share the same strict formatter.
 
 `Dockerfile.selfhost` builds the browser assets, compiled SharpTS host, generated
 site, and Worker into one non-root .NET runtime image. It is the repository's
-only deployment Dockerfile. Production image builds fetch the latest commit from
-SharpTS `main` and record the resolved commit in the image and generated
-conformance provenance. Clarity is not part of the self-host bundle; adding
-analytics requires an explicit CSP and privacy decision.
+only deployment Dockerfile. Docker fetches the exact SharpTS commit pinned in
+`sharpts-source.env` for API extraction and compilation. Local builds require
+the same commit in `lib/SharpTS`. Run `npm run verify:source` to check the pin.
+The runtime image and generated conformance data record that revision.
+Adding analytics requires an explicit CSP and privacy decision.
 
 Railway build, health, restart, and drain settings live in `railway.json`.
-Environment-specific variables, the one-replica 1 GiB limit, rollout checks, and
-cutover procedure are documented in `docs/railway-selfhost-rollout.md`.
+The source pin and runtime settings are documented in `docs/configuration.md`.

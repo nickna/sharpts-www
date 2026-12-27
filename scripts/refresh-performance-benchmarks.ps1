@@ -80,21 +80,6 @@ function Get-OutputLine {
     return [string]$lines[-1]
 }
 
-function Read-SourceSettings {
-    param([Parameter(Mandatory)] [string]$Path)
-
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Pinned source file is missing: $Path" }
-    $text = [IO.File]::ReadAllText($Path)
-    $revisionMatch = [regex]::Match($text, '(?m)^SHARPTS_SOURCE_REVISION=([0-9a-f]{40})\r?$')
-    $releaseMatch = [regex]::Match($text, '(?m)^SHARPTS_RELEASE_VERSION=(.*)$')
-    if (-not $revisionMatch.Success) { throw "SHARPTS_SOURCE_REVISION is missing or invalid in $Path" }
-    if (-not $releaseMatch.Success) { throw "SHARPTS_RELEASE_VERSION is missing in $Path" }
-    return [pscustomobject]@{
-        Revision = $revisionMatch.Groups[1].Value
-        ReleaseVersion = $releaseMatch.Groups[1].Value.Trim()
-    }
-}
-
 function Write-SourceSettings {
     param(
         [Parameter(Mandatory)] [string]$Path,
@@ -363,7 +348,8 @@ if (@($sharpTsStatus.Output | Where-Object { $_.ToString().Trim() }).Count -gt 0
     throw "The SharpTS checkout contains changes. Commit or restore them before refreshing benchmarks:$([Environment]::NewLine)$($sharpTsStatus.Output -join [Environment]::NewLine)"
 }
 
-$pinnedSettings = Read-SourceSettings $sourceEnvironment
+$readSource = Join-Path $PSScriptRoot 'read-sharpts-source.mjs'
+$pinnedSettings = Get-OutputLine (Invoke-External $node @('--no-warnings', $readSource, $repoRoot)) | ConvertFrom-Json
 $originalSharpTsRevision = Get-OutputLine (Invoke-External $git @('-C', $sharpTsRoot, 'rev-parse', 'HEAD'))
 $sourceBackup = New-FileBackup $sourceEnvironment
 $canonicalBackup = New-FileBackup $canonicalSnapshot
