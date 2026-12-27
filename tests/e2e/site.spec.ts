@@ -305,26 +305,25 @@ test('every advertised example and playground preset executes in both modes', as
     }
 });
 
-test('representative localized pages meet automated WCAG checks', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-
-    for (const route of [
-        '/',
-        '/conformance',
-        '/performance',
-        '/docs/getting-started/desktop-gui',
-        '/docs/getting-started/scripting',
-        '/docs/compiler-concepts/performance',
-        '/docs/api/gui/button',
-        '/fr',
-        '/fr/conformance',
-        '/fr/performance'
-    ]) {
+for (const route of [
+    '/',
+    '/conformance',
+    '/performance',
+    '/docs/getting-started/desktop-gui',
+    '/docs/getting-started/scripting',
+    '/docs/compiler-concepts/performance',
+    '/docs/api/gui/button',
+    '/fr',
+    '/fr/conformance',
+    '/fr/performance'
+]) {
+    test(`${route} meets automated WCAG checks`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(route);
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(results.violations, `${route}: ${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
-    }
-});
+    });
+}
 
 test('documentation navigation, outlines, copy controls, and pagination work on desktop', async ({ page }) => {
     const externalRequests: string[] = [];
