@@ -59,17 +59,24 @@ test('mobile menus skip hidden links and return keyboard focus on Escape', async
         const links = page.locator('[data-nav-links]');
         const toggle = page.locator('[data-nav-toggle]');
         await expect(links).toBeHidden();
-        await page.locator('.nav__logo').focus();
+        const logo = page.locator('.nav__logo');
+        await expect(logo).toBeVisible();
+        await logo.focus();
         await page.keyboard.press('Tab');
         await expect(toggle).toBeFocused();
         await page.keyboard.press('Enter');
         await expect(links.locator('a').first()).toBeFocused();
         if (route === '/') {
             const language = links.locator('details.lang-selector');
-            await language.locator('summary').press('Enter');
-            await language.locator('a').first().focus();
+            const summary = language.locator('summary');
+            const firstLanguage = language.locator('a').first();
+            await expect(summary).toBeVisible();
+            await summary.press('Enter');
+            await expect(firstLanguage).toBeVisible();
+            await firstLanguage.focus();
+            await expect(firstLanguage).toBeFocused();
             await page.keyboard.press('Escape');
-            await expect(language.locator('summary')).toBeFocused();
+            await expect(summary).toBeFocused();
             await expect(links).toBeVisible();
         }
         await page.keyboard.press('Escape');
