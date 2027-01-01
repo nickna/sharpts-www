@@ -178,6 +178,23 @@ img, svg {
     opacity: 1;
 }
 
+/* Homepage cards share flat, ruled edges. Each section supplies its dividers. */
+:where(.page-home) .card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+:where(.page-home) .card::before {
+    display: none;
+}
+
+:where(.page-home) .card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-default);
+}
+
 /* === Code Blocks === */
 .code-block {
     background: var(--code-surface);

@@ -1,22 +1,30 @@
 .usecase-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    max-width: 1100px;
-    margin: 0 auto;
+    gap: 1px;
+    padding: 1px;
+    background: var(--border-default);
 }
 
 .usecase-card {
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
-    padding: 2rem;
+    min-height: 440px;
+    padding: 2.25rem;
+    background: var(--bg-elevated);
+}
+
+.usecase-card:hover {
+    border-color: transparent;
+    box-shadow: inset 6px 0 0 var(--accent-csharp);
 }
 
 .usecase-card__title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    max-width: 420px;
+    font-size: 1.35rem;
+    font-weight: 720;
+    letter-spacing: -0.035em;
 }
 
 .usecase-card__desc {
@@ -37,10 +45,14 @@
 @media (max-width: 900px) {
     .usecase-grid {
         grid-template-columns: 1fr;
-        gap: 1rem;
     }
+}
 
+@media (max-width: 768px) {
     .usecase-card {
+        min-width: 0;
+        min-height: auto;
+        max-width: 100%;
         padding: 1.5rem;
     }
 }

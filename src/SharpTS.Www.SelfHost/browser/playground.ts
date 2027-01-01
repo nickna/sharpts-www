@@ -79,6 +79,8 @@ export async function initializePlayground(
     const now = dependencies.now || (() => win.performance.now());
     const editorContainer = root.querySelector<HTMLElement>('#playground-editor');
     const presetSelect = root.querySelector<HTMLSelectElement>('[data-playground-preset]');
+    const presetRetry = root.querySelector<HTMLButtonElement>('[data-playground-preset-retry]');
+    const presetStatus = root.querySelector<HTMLElement>('[data-playground-preset-status]');
     const modeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-playground-mode]'));
     const clearButton = root.querySelector<HTMLButtonElement>('[data-playground-clear]');
     const runButton = root.querySelector<HTMLButtonElement>('[data-playground-run]');
@@ -106,8 +108,6 @@ export async function initializePlayground(
     let running = false;
     let hasJourney = false;
     let activeRequest: AbortController | null = null;
-    presetSelect.disabled = true;
-    presetSelect.setAttribute('aria-busy', 'true');
 
     const setMode = (nextMode: string): void => {
         mode = nextMode === 'compile' ? 'compile' : 'interpret';
@@ -370,28 +370,37 @@ export async function initializePlayground(
     });
     win.addEventListener('pagehide', () => activeRequest?.abort(), { once: true });
 
-    try {
-        const response = await fetchRequest('/api/presets', { headers: { 'Accept': 'application/json' } });
-        if (!response.ok)
-            return;
-        const body: unknown = await response.json();
-        if (!isPresetArray(body))
-            return;
-        presets = body;
-        const firstOption = presetSelect.options[0];
-        presetSelect.replaceChildren(firstOption);
-        presets.forEach(preset => {
-            const option = doc.createElement('option');
-            option.value = preset.name;
-            option.textContent = preset.name;
-            presetSelect.appendChild(option);
-        });
-    } catch {
-        // The default editor and execution remain usable when presets are unavailable.
-    } finally {
-        // Preset loading is an enhancement. It must never lock the static
-        // selector or any of the independently functional playground controls.
-        presetSelect.disabled = false;
-        presetSelect.removeAttribute('aria-busy');
-    }
+    const loadPresets = async (): Promise<void> => {
+        if (presetSelect.getAttribute('aria-busy') === 'true') return;
+        presetSelect.disabled = true;
+        presetSelect.setAttribute('aria-busy', 'true');
+        if (presetRetry) presetRetry.setAttribute('aria-disabled', 'true');
+        try {
+            const response = await fetchRequest('/api/presets', { headers: { 'Accept': 'application/json' } });
+            const body: unknown = response.ok ? await response.json() : null;
+            if (!isPresetArray(body) || !body.length) return;
+            presets = body;
+            presetSelect.replaceChildren(presetSelect.options[0], ...presets.map(preset => {
+                const option = doc.createElement('option');
+                option.value = preset.name;
+                option.textContent = preset.name;
+                return option;
+            }));
+        } catch {
+            // Treat a network failure and invalid data identically. Run stays available.
+        } finally {
+            const failed = presets.length === 0;
+            presetSelect.removeAttribute('aria-busy');
+            presetSelect.disabled = failed;
+            presetSelect.hidden = failed;
+            if (presetStatus) presetStatus.textContent = failed ? presetStatus.dataset.unavailable || requestFailed : '';
+            if (presetRetry) {
+                presetRetry.removeAttribute('aria-disabled');
+                if (!failed && doc.activeElement === presetRetry) presetSelect.focus();
+                presetRetry.hidden = !failed;
+            }
+        }
+    };
+    presetRetry?.addEventListener('click', () => { void loadPresets(); });
+    await loadPresets();
 }

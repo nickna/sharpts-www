@@ -131,6 +131,9 @@
     }
   },
   "playground": {
+    "presetsUnavailable": "Préréglages indisponibles.",
+    "retryPresets": "Réessayer",
+    "editorLabel": "Éditeur de code TypeScript",
     "title": "Bac à sable interactif",
     "subtitle": "Écrivez du TypeScript et exécutez-le sur .NET — directement dans votre navigateur",
     "selectPreset": "Choisir un préréglage…",

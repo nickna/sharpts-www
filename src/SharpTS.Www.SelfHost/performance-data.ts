@@ -1,16 +1,14 @@
+import { PRACTICAL_PARITY_TOLERANCE, speedRatio } from '../SharpTS.Www.Shared/performance';
+import type { RuntimeValue } from '../SharpTS.Www.Shared/performance';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { normalizeNewlines } from './site-html';
+import { isSharpTsRevision, loadSharpTsSource } from './sharp-ts-source';
 
 export type PerformanceDirection = 'lowerIsBetter' | 'higherIsBetter';
 export type PerformanceUnit = 'milliseconds' | 'nanoseconds' | 'bytes' |
     'operationsPerSecond' | 'collectionsPer1000Operations';
 export type RuntimeId = 'interpreter' | 'compiled' | 'node' | 'bun';
-export type ComparisonClass = 'faster' | 'nearParity' | 'behind';
-
-export const PRACTICAL_PARITY_TOLERANCE = 0.05;
-
 export interface CrossRuntimeMeasurement {
     launch: number;
     mean: number;
@@ -72,6 +70,10 @@ export interface CrossRuntimeSnapshot {
         clock: string;
         includes: string[];
         excludes: string[];
+        validation?: {
+            mode: 'optionalExpectedNumericResult';
+            timing: 'beforeAndAfterSampling';
+        };
         sampling: {
             warmupCapMilliseconds: number;
             minimumSampleDurationMilliseconds: number;
@@ -79,6 +81,7 @@ export interface CrossRuntimeSnapshot {
             minimumSamples: number;
             hardCapMilliseconds: number;
             maximumSamples: number;
+            reportedDecimalPlaces?: number;
         };
     };
     cases: CrossRuntimeCase[];
@@ -157,7 +160,6 @@ const crossRuntimeSchema =
     'https://raw.githubusercontent.com/nickna/SharpTS/main/benchmarks/cross-runtime/snapshot-v1.schema.json';
 const publicSchema =
     'https://raw.githubusercontent.com/nickna/SharpTS/main/benchmarks/snapshots/snapshot-v2.schema.json';
-const revisionPattern = /^[0-9a-f]{40}$/;
 const casePattern = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\?n=[0-9.eE+-]+$/;
 const normalizedCasePattern = /^[a-z0-9][a-z0-9%.-]*\/[a-z0-9][a-z0-9%.-]*(\?.+)?$/;
 
@@ -208,7 +210,7 @@ function date(value: unknown, description: string): string {
 function revision(value: unknown, description: string, expected: string, matches: RevisionMatcher): Revision {
     const result = record(value, description);
     const commit = string(result.commit, description + '.commit');
-    if (!revisionPattern.test(commit)) fail(description + '.commit must be a lowercase 40-character SHA');
+    if (!isSharpTsRevision(commit)) fail(description + '.commit must be a lowercase 40-character SHA');
     if (typeof result.dirty !== 'boolean') fail(description + '.dirty must be boolean');
     if (result.dirty) fail(description + ' records a dirty SharpTS checkout');
     if (!matches(commit, expected))
@@ -264,13 +266,22 @@ function validateCrossRuntimeSnapshot(value: unknown, expectedRevision: string,
     const methodology = record(snapshot.methodology, 'cross-runtime methodology');
     const supportedHarness =
         (methodology.harnessVersion === 1 && methodology.id === 'performance-now-auto-batched-v1') ||
-        (methodology.harnessVersion === 2 && methodology.id === 'performance-now-confirmed-probe-auto-batched-v2');
+        (methodology.harnessVersion === 2 && methodology.id === 'performance-now-confirmed-probe-auto-batched-v2') ||
+        (methodology.harnessVersion === 3 && methodology.id === 'performance-now-validated-high-precision-auto-batched-v3') ||
+        (methodology.harnessVersion === 4 && methodology.id === 'performance-now-confirmed-batches-v4');
     if (!supportedHarness ||
         methodology.timingScope !== 'inProcessWorkload' || methodology.clock !== 'performance.now')
         fail('cross-runtime methodology uses an unsupported timing contract');
     uniqueStrings(methodology.includes, 'cross-runtime methodology.includes');
     uniqueStrings(methodology.excludes, 'cross-runtime methodology.excludes');
     const sampling = record(methodology.sampling, 'cross-runtime methodology.sampling');
+    if (methodology.harnessVersion === 3 || methodology.harnessVersion === 4) {
+        const validation = record(methodology.validation, 'cross-runtime methodology.validation');
+        if (validation.mode !== 'optionalExpectedNumericResult' || validation.timing !== 'beforeAndAfterSampling')
+            fail('cross-runtime methodology uses unsupported correctness validation');
+        if (sampling.reportedDecimalPlaces !== 7)
+            fail('cross-runtime sampling.reportedDecimalPlaces must be 7');
+    }
     finite(sampling.warmupCapMilliseconds, 'cross-runtime sampling.warmupCapMilliseconds');
     finite(sampling.minimumSampleDurationMilliseconds, 'cross-runtime sampling.minimumSampleDurationMilliseconds',
         1e-300);
@@ -308,9 +319,12 @@ function validateCrossRuntimeSnapshot(value: unknown, expectedRevision: string,
             }
             if (runtime.status !== 'measured') fail(id + ' ' + runtimeName + ' has invalid status');
             const measurements = array(runtime.measurements, id + ' ' + runtimeName + '.measurements');
+            const launches = new Set<number>();
             for (const measurementValue of measurements) {
                 const measurement = record(measurementValue, id + ' ' + runtimeName + ' measurement');
-                integer(measurement.launch, id + '.launch');
+                const launch = integer(measurement.launch, id + '.launch');
+                if (launches.has(launch)) fail(id + ' ' + runtimeName + ' contains duplicate launch ' + launch);
+                launches.add(launch);
                 finite(measurement.mean, id + '.mean');
                 finite(measurement.minimum, id + '.minimum');
                 finite(measurement.standardDeviation, id + '.standardDeviation');
@@ -425,7 +439,7 @@ function validateNormalizedRun(value: unknown, expectedRevision: string,
 
 export function parsePerformanceSnapshot(value: unknown, expectedRevision: string,
     matches: RevisionMatcher = (candidate, expected) => candidate === expected): PerformanceData {
-    if (!revisionPattern.test(expectedRevision))
+    if (!isSharpTsRevision(expectedRevision))
         fail('expected SharpTS revision must be a lowercase 40-character SHA');
     const root = record(value, 'snapshot root');
     if (root.$schema === crossRuntimeSchema && root.schemaVersion === 1) {
@@ -480,13 +494,6 @@ export function parsePerformanceSnapshot(value: unknown, expectedRevision: strin
     };
 }
 
-function readSourceRevision(repoRoot: string): string {
-    const source = normalizeNewlines(String(fs.readFileSync(path.join(repoRoot, 'sharpts-source.env'), 'utf8')));
-    const match = /^SHARPTS_SOURCE_REVISION=([0-9a-f]{40})$/m.exec(source);
-    if (!match) fail('sharpts-source.env has no valid SHARPTS_SOURCE_REVISION');
-    return match[1];
-}
-
 function isPinnedHistory(repoRoot: string, candidate: string, expected: string): boolean {
     if (candidate === expected) return true;
     try {
@@ -499,7 +506,7 @@ function isPinnedHistory(repoRoot: string, candidate: string, expected: string):
     }
 }
 
-export function loadPerformanceData(repoRoot: string): PerformanceData {
+export function loadPerformanceData(repoRoot: string, source = loadSharpTsSource(repoRoot)): PerformanceData {
     const snapshotPath = path.join(repoRoot, 'benchmarks', 'cross-runtime', 'snapshots', 'latest.json');
     if (!fs.existsSync(snapshotPath)) fail('no website-owned benchmark snapshot found at ' + snapshotPath);
     let value: unknown;
@@ -508,35 +515,33 @@ export function loadPerformanceData(repoRoot: string): PerformanceData {
     } catch (error) {
         fail('cannot parse ' + snapshotPath + ': ' + String(error));
     }
-    const expectedRevision = readSourceRevision(repoRoot);
-    return parsePerformanceSnapshot(value, expectedRevision,
+    return parsePerformanceSnapshot(value, source.revision,
         (candidate, expected) => isPinnedHistory(repoRoot, candidate, expected));
 }
 
-export function runtimeMeasurement(benchmark: CrossRuntimeCase, runtime: RuntimeId): CrossRuntimeMeasurement | null {
-    const result = benchmark.runtimes.find(candidate => candidate.id === runtime);
-    // biome-ignore lint/complexity/useOptionalChain: explicit narrowing is required by the self-host compiler.
-    if (!result || result.status !== 'measured') return null;
-    const measurements = result.measurements;
-    return measurements && measurements.length > 0 ? measurements[0] : null;
+export interface BenchmarkComparison {
+    benchmark: CrossRuntimeCase;
+    values: Record<string, RuntimeValue>;
+    ratio: number | null;
 }
 
-export function relativeSpeed(benchmark: CrossRuntimeCase, implementation: RuntimeId,
-    reference: RuntimeId): number | null {
-    const actual = runtimeMeasurement(benchmark, implementation)?.mean;
-    const baseline = runtimeMeasurement(benchmark, reference)?.mean;
-    if (actual === undefined || baseline === undefined || actual <= 0 || baseline <= 0) return null;
-    return benchmark.direction === 'lowerIsBetter' ? baseline / actual : actual / baseline;
-}
-
-export function classifyRelativeSpeed(ratio: number,
-    tolerance: number = PRACTICAL_PARITY_TOLERANCE): ComparisonClass {
-    if (!Number.isFinite(ratio) || ratio <= 0) throw new Error('Relative speed must be a positive finite number.');
-    if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance >= 1)
-        throw new Error('Parity tolerance must be between zero and one.');
-    if (ratio > 1 + tolerance) return 'faster';
-    if (ratio < 1 - tolerance) return 'behind';
-    return 'nearParity';
+/** Give each process launch equal weight, regardless of its inner iteration count. */
+export function compareBenchmark(benchmark: CrossRuntimeCase): BenchmarkComparison {
+    const values: Record<string, RuntimeValue> = {};
+    for (const runtime of benchmark.runtimes) {
+        const measurements = runtime.measurements;
+        if (runtime.status !== 'measured' || !measurements || measurements.length === 0) {
+            const missing: RuntimeValue = { status: 'missing' };
+            values[runtime.id] = missing;
+            continue;
+        }
+        const means = measurements.map(measurement => measurement.mean).sort((a, b) => a - b);
+        const middle = Math.floor(means.length / 2);
+        const mean = means.length % 2 === 1 ? means[middle] : (means[middle - 1] + means[middle]) / 2;
+        const measured: RuntimeValue = { status: 'measured', mean };
+        values[runtime.id] = measured;
+    }
+    return { benchmark, values, ratio: speedRatio(values.compiled, values.node, benchmark.direction === 'higherIsBetter') };
 }
 
 export function geometricMean(values: number[]): number | null {
@@ -558,12 +563,6 @@ export function budgetStatus(actual: number, limit: number, valueDirection: Perf
     const utilization = valueDirection === 'lowerIsBetter' ? actual / limit : limit / Math.max(actual, 2.220446049250313e-16);
     const headroom = valueDirection === 'lowerIsBetter' ? (limit - actual) / limit : (actual - limit) / limit;
     return { utilization, headroom, passes: valueDirection === 'lowerIsBetter' ? actual <= limit : actual >= limit };
-}
-
-export function formatRatio(value: number): string {
-    if (!Number.isFinite(value) || value <= 0) return '—';
-    const digits = value >= 10 ? 1 : 2;
-    return value.toFixed(digits).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1') + '×';
 }
 
 export function formatDuration(value: number, unit: 'milliseconds' | 'nanoseconds'): string {

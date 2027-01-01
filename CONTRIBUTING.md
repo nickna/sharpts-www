@@ -18,7 +18,7 @@ If you already cloned without submodules, run:
 git submodule update --init --recursive
 ```
 
-You need the .NET 10 SDK and Node.js 22 or newer. Start the complete development
+You need the .NET 10 SDK and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+. Start the complete development
 topology with `scripts/run.ps1` on Windows or `scripts/run.sh` on Linux/macOS.
 The [architecture guide](docs/architecture.md) explains the build and runtime
 boundaries in more detail.
@@ -35,7 +35,8 @@ Three different TypeScript environments intentionally coexist:
 
 Do not edit files under `artifacts/`; they are disposable build output. Changes
 to the SharpTS language implementation belong in the upstream SharpTS repository
-and should reach this repository by updating the submodule commit.
+and should reach this repository by updating the submodule commit and the
+[source pin](docs/configuration.md#sharpts-source-pin) together.
 
 ## Keep changes safe and reviewable
 
@@ -53,7 +54,7 @@ and should reach this repository by updating the submodule commit.
 
 ## Localization
 
-Localization lives in `locales/<culture>/{common,home,how-it-works,conformance}.json`.
+Localization lives in `locales/<culture>/{common,home,conformance,performance}.json`.
 Every dotted English message key must exist in French, Spanish, German, and
 Simplified Chinese. The generator validates recursive key parity, string leaves,
 and identical named-placeholder sets before emitting path-based routes (`/`,
@@ -66,18 +67,21 @@ values through the shared formatter; positional tokens are not supported. Run
 
 ## Run checks
 
-For the ordinary contributor gate:
+The contributor checks run on a fresh checkout with the pinned submodule and PowerShell 7 installed.
 
 ```bash
+npm ci
 npm run verify
 ```
 
-For server, generator, localization, CSS, or worker changes, build first and run
-the generated-site checks:
+For server, generator, localization, CSS, or worker changes, also check the
+published HTML and browser assets together in the same compiled bundle.
 
 ```bash
 npm run build:self-host -- --configuration Debug
 npm run test:generated
+npm run test:browser-bundle
+npx playwright install --only-shell chromium
 npm run test:e2e
 ```
 
@@ -106,7 +110,12 @@ evidence, regenerate the site, and run every required check with one command:
 Pass `-Latest` to fetch SharpTS `main`, or `-Tag v1.0.12` to select a release.
 After all checks pass, the script offers to create a branch, commit only the
 workflow-owned files, push it, and open a GitHub pull request. `-Publish` accepts
-that offer non-interactively; `-NoPublish` keeps the results as local changes.
+that offer non-interactively. `-NoPublish` keeps the results as local changes.
+
+Publishing requires a clean checkout at the fetched base revision. The
+workflow rechecks the website inputs before branching and checks the final
+diff before pushing. Use `-NoPublish` for local runs with pending changes or with
+`-SkipVerification`.
 
 The canonical evidence belongs to this repository at
 `benchmarks/cross-runtime/snapshots/latest.json`, so publication requires one
