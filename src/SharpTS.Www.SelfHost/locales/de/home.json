@@ -131,6 +131,9 @@
     }
   },
   "playground": {
+    "presetsUnavailable": "Vorlagen nicht verfügbar.",
+    "retryPresets": "Erneut versuchen",
+    "editorLabel": "Editor für TypeScript-Quellcode",
     "title": "Interaktiver Playground",
     "subtitle": "Schreiben Sie TypeScript und führen Sie es auf .NET aus — direkt in Ihrem Browser",
     "selectPreset": "Vorlage auswählen…",

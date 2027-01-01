@@ -131,6 +131,9 @@
     }
   },
   "playground": {
+    "presetsUnavailable": "Ejemplos no disponibles.",
+    "retryPresets": "Reintentar",
+    "editorLabel": "Editor de código TypeScript",
     "title": "Entorno de pruebas interactivo",
     "subtitle": "Escribe TypeScript y ejecútalo en .NET, directamente en tu navegador",
     "selectPreset": "Selecciona un ejemplo…",

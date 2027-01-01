@@ -8,8 +8,8 @@
   "comparison": {
     "eyebrow": "Benchmark principal", "title": "SharpTS frente a Node.js",
     "description": "Cada fila compara la misma carga TypeScript en el mismo entorno. La escala logarítmica evita que los valores extremos oculten los resultados habituales.",
-    "ratioExplanation": "La velocidad relativa es media de Node ÷ media de SharpTS. Más de 1× favorece a SharpTS; 0,95×–1,05× se considera paridad práctica.",
-    "parity": "Paridad 1×", "workload": "Carga", "result": "Velocidad relativa", "rawMeasurements": "Medidas sin procesar", "mean": "Media", "minimum": "Mínimo", "deviation": "Desviación estándar", "samples": "Muestras", "iterations": "Iteraciones internas", "unavailable": "No disponible", "noResults": "Ningún benchmark coincide con estos filtros.", "showing": "Se muestran {count} casos de benchmark."
+    "ratioExplanation": "Usamos la mediana de los tiempos medios de cada ejecución por motor. La velocidad relativa es el tiempo de referencia dividido por el de SharpTS. Por encima de 1×, SharpTS es más rápido. Entre 0,95× y 1,05× consideramos que hay paridad práctica.",
+    "parity": "Paridad 1×", "workload": "Carga", "result": "Velocidad relativa", "launch": "Ejecución", "rawMeasurements": "Medidas sin procesar", "mean": "Media", "minimum": "Mínimo", "deviation": "Desviación estándar", "samples": "Muestras", "iterations": "Iteraciones internas", "unavailable": "No disponible", "noResults": "Ningún benchmark coincide con estos filtros.", "showing": "Se muestran {count} casos de benchmark."
   },
   "filters": { "search": "Buscar cargas", "searchPlaceholder": "Array, JSON, regex…", "implementation": "Modo SharpTS", "reference": "Comparar con", "family": "Familia", "size": "Tamaño de entrada", "all": "Todas", "compiled": "Compilado", "interpreter": "Intérprete", "node": "Node.js", "bun": "Bun", "reset": "Restablecer filtros" },
   "status": { "faster": "Más rápido", "nearParity": "Casi a la par", "behind": "Por detrás" },

@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
+import { precompressBrowserAsset } from './precompress.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const outputRoot = path.resolve(
@@ -16,110 +16,70 @@ if (fs.existsSync(outputRoot)) {
     fs.rmSync(outputRoot, { recursive: true, force: true });
 }
 
-const result = await build({
-    entryPoints: [
-        path.join(repoRoot, 'src', 'SharpTS.Www.SelfHost', 'browser', 'site-entry.ts'),
-        path.join(repoRoot, 'src', 'SharpTS.Www.SelfHost', 'browser', 'docs-entry.ts')
-    ],
+const sourceRoot = path.join(repoRoot, 'src', 'SharpTS.Www.SelfHost', 'browser');
+const options = {
+    absWorkingDir: repoRoot,
     outdir: outputRoot,
     bundle: true,
     format: 'esm',
-    splitting: true,
     platform: 'browser',
     target: ['es2022'],
     minify: true,
     sourcemap: false,
     legalComments: 'none',
-    inject: [path.join(repoRoot, 'src', 'SharpTS.Www.SelfHost', 'browser', 'prism-inject.ts')],
     entryNames: '[name]-[hash]',
+    metafile: true
+};
+const result = await build({
+    ...options,
+    entryPoints: ['site-entry.ts', 'docs-entry.ts'].map((name) => path.join(sourceRoot, name)),
+    splitting: true,
+    inject: [path.join(sourceRoot, 'prism-inject.ts')],
     chunkNames: 'chunks/[name]-[hash]',
     assetNames: 'fonts/[name]-[hash]',
-    metafile: true,
     loader: {
         '.woff': 'file',
         '.woff2': 'file'
     }
 });
 
-const conformanceResult = await build({
-    entryPoints: [path.join(repoRoot, 'src', 'SharpTS.Www.SelfHost', 'browser', 'conformance-entry.ts')],
-    outdir: outputRoot,
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: ['es2022'],
-    minify: true,
-    sourcemap: false,
-    legalComments: 'none',
-    entryNames: '[name]-[hash]',
-    metafile: true
+// The explorers are independent of Prism and the editor.
+const explorers = await build({
+    ...options,
+    entryPoints: ['conformance-entry.ts', 'performance-entry.ts'].map((name) => path.join(sourceRoot, name))
 });
 
-const performanceResult = await build({
-    entryPoints: [path.join(repoRoot, 'src', 'SharpTS.Www.SelfHost', 'browser', 'performance-entry.ts')],
-    outdir: outputRoot,
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: ['es2022'],
-    minify: true,
-    sourcemap: false,
-    legalComments: 'none',
-    entryNames: '[name]-[hash]',
-    metafile: true
-});
-
-const outputs = [
-    ...Object.entries(result.metafile.outputs),
-    ...Object.entries(conformanceResult.metafile.outputs),
-    ...Object.entries(performanceResult.metafile.outputs)
-];
-const entryOutput = outputs.find(
-    ([outputPath, metadata]) => outputPath.endsWith('.js') && metadata.entryPoint?.endsWith('browser/site-entry.ts')
-);
-if (!entryOutput) throw new Error('Browser build did not emit the site JavaScript entry.');
-const [entryScriptPath, entryMetadata] = entryOutput;
-if (!entryMetadata.cssBundle) throw new Error('Browser build did not emit the site CSS entry.');
-const conformanceOutput = outputs.find(
-    ([outputPath, metadata]) =>
-        outputPath.endsWith('.js') && metadata.entryPoint?.endsWith('browser/conformance-entry.ts')
-);
-if (!conformanceOutput) throw new Error('Browser build did not emit the conformance JavaScript entry.');
-const [conformanceScriptPath] = conformanceOutput;
-const performanceOutput = outputs.find(
-    ([outputPath, metadata]) =>
-        outputPath.endsWith('.js') && metadata.entryPoint?.endsWith('browser/performance-entry.ts')
-);
-if (!performanceOutput) throw new Error('Browser build did not emit the performance JavaScript entry.');
-const [performanceScriptPath] = performanceOutput;
-const docsOutput = outputs.find(
-    ([outputPath, metadata]) => outputPath.endsWith('.js') && metadata.entryPoint?.endsWith('browser/docs-entry.ts')
-);
-if (!docsOutput) throw new Error('Browser build did not emit the documentation JavaScript entry.');
-const [docsScriptPath] = docsOutput;
-
+const outputs = Object.entries({ ...result.metafile.outputs, ...explorers.metafile.outputs });
 const relativeOutput = (outputPath) =>
     path.relative(outputRoot, path.resolve(repoRoot, outputPath)).replaceAll(path.sep, '/');
+const javascript = outputs.filter(([file]) => file.endsWith('.js'));
+function entry(name) {
+    const output = javascript.find(([, metadata]) => metadata.entryPoint?.endsWith(`browser/${name}-entry.ts`));
+    if (!output) throw new Error(`Browser build did not emit the ${name} JavaScript entry.`);
+    return output;
+}
+const [entryScriptPath, entryMetadata] = entry('site');
+if (!entryMetadata.cssBundle) throw new Error('Browser build did not emit the site CSS entry.');
 const manifest = {
     entry: {
         script: relativeOutput(entryScriptPath),
         style: relativeOutput(entryMetadata.cssBundle),
-        conformanceScript: relativeOutput(conformanceScriptPath),
-        performanceScript: relativeOutput(performanceScriptPath),
-        docsScript: relativeOutput(docsScriptPath)
+        conformanceScript: relativeOutput(entry('conformance')[0]),
+        performanceScript: relativeOutput(entry('performance')[0]),
+        docsScript: relativeOutput(entry('docs')[0])
     },
+    imports: Object.fromEntries(
+        javascript.map(([file, metadata]) => [
+            relativeOutput(file),
+            metadata.imports
+                .filter((item) => item.path.endsWith('.js') && !item.external)
+                .map((item) => ({ path: relativeOutput(item.path), kind: item.kind }))
+        ])
+    ),
     files: outputs.map(([outputPath]) => relativeOutput(outputPath)).sort()
 };
 for (const file of manifest.files.filter((file) => file.endsWith('.js') || file.endsWith('.css'))) {
-    const filePath = path.join(outputRoot, file);
-    const content = fs.readFileSync(filePath);
-    fs.writeFileSync(
-        `${filePath}.br`,
-        brotliCompressSync(content, {
-            params: { [constants.BROTLI_PARAM_QUALITY]: 11 }
-        })
-    );
-    fs.writeFileSync(`${filePath}.gz`, gzipSync(content, { level: 9 }));
+    precompressBrowserAsset(path.join(outputRoot, file));
 }
 fs.writeFileSync(path.join(outputRoot, 'browser-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 

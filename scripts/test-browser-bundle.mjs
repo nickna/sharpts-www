@@ -5,13 +5,16 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 const publicRoot = path.join(repoRoot, 'artifacts', 'self-host', 'public');
-const browserRoot = path.join(repoRoot, 'artifacts', 'browser-assets');
 const htmlPath = path.join(publicRoot, 'index.html');
-const browserManifest = JSON.parse(fs.readFileSync(path.join(browserRoot, 'browser-manifest.json'), 'utf8'));
-const bundlePath = path.join(browserRoot, browserManifest.entry.script);
-
-if (!fs.existsSync(htmlPath) || !fs.existsSync(bundlePath))
+const manifestPath = path.join(publicRoot, 'site-manifest.json');
+if (!fs.existsSync(htmlPath) || !fs.existsSync(manifestPath))
     throw new Error('The generated site is missing. Run the self-host build first.');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+const script = manifest.browserEntry.script;
+const bundlePath = path.join(publicRoot, script);
+for (const file of manifest.browserBundle) {
+    if (!fs.existsSync(path.join(publicRoot, file))) throw new Error(`Missing published browser asset: ${file}`);
+}
 
 const browserErrors = [];
 const virtualConsole = new VirtualConsole();
@@ -93,6 +96,10 @@ async function waitFor(predicate, label) {
 }
 
 try {
+    const homeScript = window.document.querySelector('script[type="module"][src]');
+    if (!manifest.browserBundle.includes(script) || homeScript?.getAttribute('src') !== `/${script}`)
+        throw new Error('The generated homepage script does not match the published site manifest.');
+
     const globals = {
         window,
         Window: window.Window,
@@ -132,8 +139,9 @@ try {
 
     await waitFor(
         () => preset.options.length === 2 && preset.getAttribute('aria-busy') === null,
-        'lazy playground and preset loading'
+        'playground preset loading'
     );
+    await waitFor(() => window.document.querySelector('#playground-editor .cm-editor'), 'CodeMirror loading');
     if (preset.disabled) throw new Error('The generated preset selector remained disabled.');
 
     preset.value = 'Hello World';
@@ -151,7 +159,7 @@ try {
     if (browserErrors.length > 0)
         throw new Error(`Generated browser bundle reported errors:\n${browserErrors.join('\n')}`);
 
-    console.log('Generated browser bundle passed: presets, mode controls, and Run are responsive.');
+    console.log('The published browser bundle loaded CodeMirror and passed the playground checks.');
 } finally {
     window.close();
 }

@@ -3,7 +3,14 @@ import { escapeHtml, renderRichText } from '../../src/SharpTS.Www.SelfHost/site-
 import { cultures } from '../../src/SharpTS.Www.SelfHost/site-model';
 import { routePath } from '../../src/SharpTS.Www.SelfHost/site-paths';
 import { docsOutputPath, docsRoutePath } from '../../src/SharpTS.Www.SelfHost/site-paths';
-import { eligibleResults, parseBaselineText, passPercentage } from '../../src/SharpTS.Www.SelfHost/conformance-data';
+import {
+    eligibleResults,
+    loadConformanceData,
+    parseBaselineText,
+    passPercentage,
+    sumConformanceCounts,
+    totalResults
+} from '../../src/SharpTS.Www.SelfHost/conformance-data';
 import {
     documentationManifest,
     publishedDocumentation,
@@ -11,7 +18,6 @@ import {
 } from '../../src/SharpTS.Www.SelfHost/docs-manifest';
 import { renderDocumentationMarkdown } from '../../src/SharpTS.Www.SelfHost/docs-markdown';
 import { loadDocumentation } from '../../src/SharpTS.Www.SelfHost/documentation';
-import { loadConformanceData } from '../../src/SharpTS.Www.SelfHost/conformance-data';
 import { loadPerformanceData } from '../../src/SharpTS.Www.SelfHost/performance-data';
 import { loadLocale } from '../../src/SharpTS.Www.SelfHost/i18n';
 import { loadSitePaths } from '../../src/SharpTS.Www.SelfHost/site-config';
@@ -90,11 +96,21 @@ describe('static site primitives', () => {
         const apiPages = apiReferencePages(apiCatalog);
         const buttonPage = apiPages.find((page) => page.kind === 'symbol' && page.symbol.name === 'Button')!;
         const apiHtml = renderApiReferenceDocument(english, buttonPage, apiCatalog, documentation, assets);
-        expect(apiCatalog.symbols).toHaveLength(208);
-        expect(apiPages).toHaveLength(219);
+        expect(apiCatalog.symbols).toHaveLength(254);
+        expect(apiPages).toHaveLength(265);
         expect(apiHtml).toContain('<link rel="canonical" href="https://sharpts.dev/docs/api/gui/button">');
         expect(apiHtml).toContain('data-api-search');
         expect(apiHtml).toContain('id="control-metadata"');
+        expect(apiHtml).toContain('href="/docs/api/gui/button-props">ButtonProps</a>');
+        const togglePage = apiPages.find((page) => page.kind === 'symbol' && page.symbol.name === 'ToggleButton')!;
+        const toggleHtml = renderApiReferenceDocument(english, togglePage, apiCatalog, documentation, assets);
+        expect(toggleHtml).toContain('<dt>Props</dt><dd><code>ToggleButtonProps</code></dd>');
+        expect(toggleHtml).not.toContain('href="/docs/api/gui/toggle-button-props"');
+        const fieldPage = apiPages.find((page) => page.kind === 'symbol' && page.symbol.name === 'Field')!;
+        const fieldHtml = renderApiReferenceDocument(english, fieldPage, apiCatalog, documentation, assets);
+        expect(fieldHtml).toContain('desktop-ui.tsx#L');
+        expect(fieldHtml).toContain('Field(props:');
+        expect(fieldHtml).not.toContain('</code> — </p>');
         expect(apiHtml).toContain('Default:');
         expect(apiHtml).toContain(apiCatalog.package.revision);
         expect(apiHtml).toContain(`SharpTS <a href="${apiCatalog.package.sourceUrl}"`);
@@ -114,7 +130,7 @@ describe('static site primitives', () => {
         expect(applicationHtml).toContain('<h2 id="throws">Throws</h2>');
         expect(applicationHtml).toContain('<h2 id="examples">Examples</h2>');
         expect(applicationHtml).toContain('const app = createDesktopApplication();');
-        expect(createApiSearchIndex(apiCatalog).symbols).toHaveLength(208);
+        expect(createApiSearchIndex(apiCatalog).symbols).toHaveLength(apiCatalog.symbols.length);
     });
 
     it('renders page-aware documentation contribution and issue links', () => {
@@ -152,6 +168,7 @@ describe('static site primitives', () => {
         const catalog = loadApiReferenceCatalog(paths.apiCatalog);
         const pages = apiReferencePages(catalog);
         const buttonPage = pages.find((page) => page.kind === 'symbol' && page.symbol.name === 'Button')!;
+        if (buttonPage.kind !== 'symbol') throw new Error('Expected the Button symbol page.');
         const buttonSource = buttonPage.symbol.source!.url;
         const buttonHtml = renderApiReferenceDocument(english, buttonPage, catalog, documentation, assets);
         const buttonIssueUrl =
@@ -428,6 +445,26 @@ describe('static site primitives', () => {
         expect(passPercentage(counts)).toBe(50);
     });
 
+    it('counts every outcome per mode and distinguishes missing results from zero passes', () => {
+        const counts = {
+            Pass: 0,
+            Fail: 1,
+            RuntimeError: 2,
+            ParseError: 3,
+            TypeCheckError: 4,
+            Timeout: 5,
+            HarnessError: 6,
+            Skipped: 7
+        };
+        const node = { name: 'fixture', localizationKey: null, interpreted: counts, compiled: null, children: [] };
+        expect(sumConformanceCounts([node], 'compiled')).toBeNull();
+        const interpreted = sumConformanceCounts([node, node], 'interpreted')!;
+        expect(totalResults(interpreted)).toBe(56);
+        expect(eligibleResults(interpreted)).toBe(42);
+        expect(interpreted.Timeout).toBe(10);
+        expect(passPercentage(interpreted)).toBe(0);
+    });
+
     it('rejects unknown baseline versions, buckets, and extra comments', () => {
         const header =
             '# SharpTS baseline-format=1 suite=Test262 corpus=0123456789abcdef0123456789abcdef01234567 — fixture\n';
@@ -435,6 +472,10 @@ describe('static site primitives', () => {
             parseBaselineText(header.replace('format=1', 'format=2') + 'a.js Pass\n', 'Test262', 'fixture')
         ).toThrow(/unsupported baseline format/);
         expect(() => parseBaselineText(header + 'a.js Surprise\n', 'Test262', 'fixture')).toThrow(/unknown bucket/);
+        const typeScript = header.replace('Test262', 'TypeScript');
+        expect(() => parseBaselineText(typeScript + 'a.ts Timeout\n', 'TypeScript', 'fixture')).toThrow(
+            /unknown bucket/
+        );
         expect(() => parseBaselineText(header + '# second comment\na.js Pass\n', 'Test262', 'fixture')).toThrow(
             /unexpected comment/
         );
