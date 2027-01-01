@@ -261,6 +261,7 @@
 .performance-case__identity strong { overflow: hidden; text-overflow: ellipsis; }
 .performance-case__identity code { width: max-content; max-width: 100%; padding: 0.16rem 0.35rem; overflow: hidden; border-radius: 4px; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.7rem; text-overflow: ellipsis; }
 
+.performance-ratio[hidden] { display: none; }
 .performance-ratio {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 4rem 6rem;

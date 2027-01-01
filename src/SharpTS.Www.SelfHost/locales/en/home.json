@@ -131,6 +131,9 @@
     }
   },
   "playground": {
+    "presetsUnavailable": "Presets unavailable.",
+    "retryPresets": "Retry",
+    "editorLabel": "TypeScript source editor",
     "title": "Interactive Playground",
     "subtitle": "Write TypeScript and run it on .NET — right in your browser",
     "selectPreset": "Select a preset...",

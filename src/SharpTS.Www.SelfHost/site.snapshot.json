@@ -3,987 +3,1171 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "2010af28b477e6c987a6c4e0f84d8f23bde5b048e5c1b5a173f3100c7c76b717"
+      "sha256": "90d5aeb0f9fb7f0deafd6b4075142149754f4a308dd47fe6724e4b4872689266"
     },
     {
       "path": "conformance/index.html",
-      "sha256": "a11cbc74adb2cdc37cb372bd051ecebfb770a31448d1ef940bc87977ea7e8e47"
+      "sha256": "ba1d5ffc36b48426a1f1918d295b92e51779ffe72cbaac1ea3a7cdd9af8ad185"
     },
     {
       "path": "performance/index.html",
-      "sha256": "59d3e01cc5444f76248c8a5a55bb8150d60bd5a0067fed11a550dc573b003375"
+      "sha256": "5fe15645b3c4c1a98eb4d93f4a883277d0cf9e7d932bbd2b4a08f18df482925b"
     },
     {
       "path": "zh-Hans/index.html",
-      "sha256": "e23c38ec4440878456aecd98162501e22c6611f6a3d51fd6440003b6008472f1"
+      "sha256": "2c964e6f58072e7c7cc6350d6bab08221271ba3a303d9f795a4e2eb9654da51b"
     },
     {
       "path": "zh-Hans/conformance/index.html",
-      "sha256": "66f8f6a574540eac02df2b7c52c8cafecd9f6b673e75c01e9d5989e02b8e53bd"
+      "sha256": "96c30707f9b03fc1c5b2c90510ace0c84d4654dc65bfb2bae501a6aa2821892d"
     },
     {
       "path": "zh-Hans/performance/index.html",
-      "sha256": "44986504f3a94478d2e1e3a8c22da65ab6f4d23ec5eff4f772ea015dfc0f471b"
+      "sha256": "85968329f136f49f3b33bb6b384c8308e76210c14b57f8f818474d917500a483"
     },
     {
       "path": "fr/index.html",
-      "sha256": "a8ad30f232ad34f30db1b4e73b1c88b9a6fbb3923d5679c8522f10856e3ccc6b"
+      "sha256": "25221e4df08ce27a3444197d056f2e3787465b4edcc863899787ac38e135fe2f"
     },
     {
       "path": "fr/conformance/index.html",
-      "sha256": "dfa1e349778e60a1ef3e7330f56f0c8354db46b9d3a84d272370172fd88bf938"
+      "sha256": "a51d6b8f6b92320663513a2963f02d2f95e92ea7f79851bea04f53294ab17439"
     },
     {
       "path": "fr/performance/index.html",
-      "sha256": "c796eaacbd5a409012adc2c8bc9ded711a562326827dee4a6cf947b7efb02d1e"
+      "sha256": "bceadc9f41ddde647609460a009c9acf720b6c0e97e216e004c74c987ef7fca5"
     },
     {
       "path": "es/index.html",
-      "sha256": "1089b8a424e75b778d29c8e4ee9301f1ea03932bac4173993f599a6234ffb4f3"
+      "sha256": "8590dd435866666a2022d027f45e7ce7fcd49d8acbba8393b4f8eaae95b8a3a0"
     },
     {
       "path": "es/conformance/index.html",
-      "sha256": "6eb2162078d7ce5eb31e8792189aa0398bdc69097324cce3e56e63b4930a6752"
+      "sha256": "d4351ded8d3150d1e940afcf5765e8b197e22ebd5e884319eea6064b92168e89"
     },
     {
       "path": "es/performance/index.html",
-      "sha256": "1e740ce96af9a2cf410d7050516f367e6c738cb1641c8cc92c8a9736c9481418"
+      "sha256": "1c0cac1e36b45577d7eb73242101a1ac0e521e87aa0393f4091f280c83c8551e"
     },
     {
       "path": "de/index.html",
-      "sha256": "6da2240a1850b93ef6bf8cbcd05282f623de743c520cf2b5de969f9eab1f4fc7"
+      "sha256": "1f3e76a53df42f2bc4d7b2912e31fd61f4be4e610e988e4d24fd71a6cc7b4948"
     },
     {
       "path": "de/conformance/index.html",
-      "sha256": "d93c831111d0ea766441af24e586c0cf5882302d52ac0574ac4b4b2193b7dab9"
+      "sha256": "299b3aeb3d97f20be1464872df6dca1ac3a7dbc468b7ec3a1710d653c83a6f3a"
     },
     {
       "path": "de/performance/index.html",
-      "sha256": "960edf562243f8b6b431a8c42d2724bac3f4fa2ff93836c678810096e0a39abc"
+      "sha256": "0530d476a7daecb889227951c55a7e8ac0a7aeea0f51b7f74fe1f8e226df017b"
     },
     {
       "path": "docs/index.html",
-      "sha256": "42df14276403197eead14b2daddf20ca15b5cfca0e8c617ab06f2cbd03358c4a"
+      "sha256": "e0caaf893d7e4d69a89d409ff7a111fca09f94d6662efbdf12415a9b427e85a0"
     },
     {
       "path": "docs/getting-started/installation/index.html",
-      "sha256": "7b3cc292236719623b1cf1ce318ef8ea4f5c77fad570f12cb2114e831b9002f8"
+      "sha256": "6b7bcf6504b19f6116247ebce98a78dd4cfdf3598a555aa91e7f61c913d50dc3"
     },
     {
       "path": "docs/getting-started/cli-basics/index.html",
-      "sha256": "fd164b910c3c8614ce99c0dbc4550fa4516ef40a10d0f3ecb396421c4f761758"
+      "sha256": "1ed1b3678d5077276c97753fabb450a09ea4692750bb44dd0472ab98d658e62c"
     },
     {
       "path": "docs/getting-started/desktop-gui/index.html",
-      "sha256": "26973c87f913c6fd1758bf9fb992a02b366ffb5fb06b658455459533c80605b9"
+      "sha256": "690e9b7f3c97d9061495448c019ae84809b9b48ac4c3c80c33f9e778742c4cc9"
     },
     {
       "path": "docs/getting-started/scripting/index.html",
-      "sha256": "71970a9da836625b501b0cd80627aa5a0d2635ae51cda731440dc570fb1c8a2d"
+      "sha256": "96a3fcfba91766822ad7607e01249bde1ee08537ed25365cabe25233d07fd03b"
     },
     {
       "path": "docs/compiler-concepts/compilation-and-native-aot/index.html",
-      "sha256": "4e04131843546efa5c37518f49c2aefca6afb599c56307890f50e5764eb9d6e1"
+      "sha256": "4f18951e9cf3d18335282910d875976e01ddfd7a0681b501b7cfd58928e978ac"
     },
     {
       "path": "docs/compiler-concepts/tree-shaking/index.html",
-      "sha256": "cd40aefe93659b8d1facaad10b8dc96da0139ea62792435a899f15f38965f4f3"
+      "sha256": "8500fdb47dc606b25eb42020bb419fce3e491b0387a6b38474ccf9dde8e97e66"
     },
     {
       "path": "docs/compiler-concepts/performance/index.html",
-      "sha256": "3e4fddb42b468e4da4241136e53862a9239e9a49e53032bef97d707ffc995669"
+      "sha256": "5420f73157f81151947ddaf54ffa412930a58ee93bb176ab6340fbb5b7057439"
     },
     {
       "path": "docs/compiler-concepts/javascript-semantics-on-dotnet/index.html",
-      "sha256": "dd2e89709507082894aea8ef054e00f65402120a3c19d014a351a13748707d7b"
+      "sha256": "34b2808c2923e7e5646336e6d0550bfdf9b34d4a10a2e86a28eee30dbf9d674e"
     },
     {
       "path": "docs/compiler-concepts/functions-closures-and-state-machines/index.html",
-      "sha256": "bc9bd1f32200f4f251df22d6bb8521dffee1f2bd22fe88020b78eca203958ed9"
+      "sha256": "d2cbbaef3e4d72e8c7b89f085686a27b266bc2afcd3d1e70853a14437f7ce6ef"
     },
     {
       "path": "docs/compiler-concepts/modules-and-dependency-compilation/index.html",
-      "sha256": "2160fdf5b50a62e1c4b21b95351d201c35d054e27afc6255e5f5a06441053a0c"
+      "sha256": "fe036c5a09d2947bcc9538ff9f07fcc0787ccb874116de93d0a05286b0507440"
     },
     {
       "path": "docs/api/index.html",
-      "sha256": "d5915c23db400edd5433d289ef898fda61d2daf2230eddaf6587b3936b69a7e1"
+      "sha256": "97a802e10bdd1fd26369ff7fb0996689f5882533c4f6029c502f72d17db2a6e0"
     },
     {
       "path": "docs/api/gui/index.html",
-      "sha256": "abd7481ce46c02fadb61ee58f8a1793f20d7d1953f2c837c91e6a90de9de810b"
+      "sha256": "3e6dd83ad77008a7e8b5a98f4436515f2629a40631e293e2a73aa19945e4db48"
     },
     {
       "path": "docs/api/gui/components/index.html",
-      "sha256": "a2cc031e01b1ad9670fceec71bbe64ef7af3215ceee6b97f0eaa7051675c85a8"
+      "sha256": "a203ba6c6af663a404b9e21d8d87a4a1cbf67b0e8d4aba060ff4b34f8f2356aa"
     },
     {
       "path": "docs/api/gui/core-composition/index.html",
-      "sha256": "a73c96606fbc5998d4ae84b1fad0aa7ad33d85c30624299f8ea2a0ea0fdbdaaa"
+      "sha256": "62fc98ca50a117168be1fb1d8444e652aeced9e1bf9bc456513a92077669c135"
     },
     {
       "path": "docs/api/gui/hooks-state/index.html",
-      "sha256": "832deebdb6caed01bbe4d037ec5e4227c53d8be6e6e90f9ef7ba2804d8fe19da"
+      "sha256": "9104677995119887a08484f6c26b4b20eb2ea0dac8fcd7d721b3ed953f55694d"
     },
     {
       "path": "docs/api/gui/application-lifecycle/index.html",
-      "sha256": "9630ce8d290c9d198608688d1e7fb5f7edcf22e4d18c94789d5e96f9102bc5de"
+      "sha256": "e001c8f3d6800b378056c1b79e98144cebf21be5ea8e292dd2502eb8beeea3a5"
     },
     {
       "path": "docs/api/gui/desktop-services/index.html",
-      "sha256": "15ceb3730747e8e024b25d908fca5afd1f7b5d0349853c240bd9feff945691dd"
+      "sha256": "b13ec0a40b7a6ec678543b2eb821b041936aedd323837d35b95ae4c90ffd3401"
     },
     {
       "path": "docs/api/gui/data-templates/index.html",
-      "sha256": "fb70b9c036dbb854d915e7ffdf179db5fdff651ae5eaf6f0a2e3e8507bf2644d"
+      "sha256": "2eda6df2373f169ab6b3488fb261fec1619af0372026b1c80e666e9ba95c02c3"
     },
     {
       "path": "docs/api/gui/jsx-runtime/index.html",
-      "sha256": "7114b5529ec814eb2dd71bcf6585cfc5fa0560897c745d87265ff63f9d1f0ebc"
+      "sha256": "9a18bd6441232a4b9bf665d57230a3bdb0fa1c9a0f51bdb44a2e47d5b2f8f4fc"
     },
     {
       "path": "docs/api/gui/testing/index.html",
-      "sha256": "1b58373b34350080dcfc5f93315a2a8e37182459588fb8578faae269170d42b7"
+      "sha256": "8370491824eda591004a6714d4e3718eb0e70e97e744ecb6b765d8b649287eb0"
     },
     {
       "path": "docs/api/gui/devtools/index.html",
-      "sha256": "2f036c2fca29cd6ec53011c6ff0a08b0dbf278a16678a2856bb15140cc5ca051"
+      "sha256": "f8a3192538d7ab393b90ed928b496bee5f70571872eb2e27e623631785bdd342"
+    },
+    {
+      "path": "docs/api/gui/anchored-zoom-offset/index.html",
+      "sha256": "ef1a641d1803f94eaafc56f59ed6d572b74ff5a7de3ba0fe18b0351e3ebe7819"
     },
     {
       "path": "docs/api/gui/assert-headless-snapshot/index.html",
-      "sha256": "2eafde55170988be6494e267cc2e1b1466d49086e8ebe57d2e1164a629bd5329"
+      "sha256": "910067ef03560c61f47c58cc18fad67a420b72f039605f86a9ad55ea68da013a"
     },
     {
       "path": "docs/api/gui/border/index.html",
-      "sha256": "9ebe0be09ad1b1fa93dc180eb7437e13d201b461fabe56a18c905f9721414eba"
+      "sha256": "f7a31bb4aa3b87a408bddd5d7b293ff2649939503cb5938791152b4e7df1d7ce"
     },
     {
       "path": "docs/api/gui/border-handle/index.html",
-      "sha256": "1e4a054276563b7608f56f3b3db83b60ebeab0ce261459f9745b991bd4f28c5e"
+      "sha256": "25c8cc6b63f8b413e84c420b3de978ecbda99fdb18e0d5ab06fbe663548ce0f8"
     },
     {
       "path": "docs/api/gui/border-props/index.html",
-      "sha256": "a7ee2c11f808019378de4d4cc6039f121c567f890c7ea945f9e50c50db027011"
+      "sha256": "f44681012e446a7e304420d4a848c465cacae98ccbe484a394a5e86d6905872b"
     },
     {
       "path": "docs/api/gui/button/index.html",
-      "sha256": "88b6bc3d2c6c35ccfc2fcd965298fcd91ea15ef05c56d8513f58097af3369298"
+      "sha256": "f6e6037ae4fab5b16070fa14f4abb39ddc54d7298198a9696c239a55c7e97230"
     },
     {
       "path": "docs/api/gui/button-handle/index.html",
-      "sha256": "b355fae3a788da2d19ce45a3078a39047edf1e2386f70ce6156696011e8c568a"
+      "sha256": "f2aa5784079912a4cdadf34479976b7203927f98018e878b5c4fc5196079be01"
     },
     {
       "path": "docs/api/gui/button-props/index.html",
-      "sha256": "d90dc47ae051c8cd5b763467b6e811e811869cd5180fb5ff88eb0e902f42e67a"
+      "sha256": "6acfc6a6bc05e382df94e8b9f7c667af2ea8661430099b5480f7972ba71eebaf"
     },
     {
       "path": "docs/api/gui/canvas/index.html",
-      "sha256": "b108a714158a15b3dd7fa523bf6611cfeb280c7e5570075609ea8cdd7d6c032a"
+      "sha256": "3c96825278ad5dc6c423d04efa4b56717cdc992430f7586ca8e9b359442b0758"
     },
     {
       "path": "docs/api/gui/canvas-props/index.html",
-      "sha256": "010410e34c2781830eb365baafc1584613269982f3bc7121fcebdfa759c4a5d5"
+      "sha256": "3ef51417877e59e3651612a280f6bf63a4bfaef563dfde655931075c3d6415ec"
     },
     {
       "path": "docs/api/gui/capture-headless-snapshot/index.html",
-      "sha256": "ba6842798cd3ee7237a07334309bb6fd80cfefa0560a1f90dc4e8dadb39285d7"
+      "sha256": "c50d1a7f8294158facd0fd4a70cafee59fdd666f21708fe02b705bd48fbe1a5d"
+    },
+    {
+      "path": "docs/api/gui/centered-zoom-offset/index.html",
+      "sha256": "8541857df751b142a8e87b683d60fdc9ac0944e59cd1fb793b952673ad5f3d3a"
     },
     {
       "path": "docs/api/gui/check-box/index.html",
-      "sha256": "0d5c2cdbf14600fa2b390342ad2cdfa60d7bd121e10862ba34d0e670558594d2"
+      "sha256": "644cb80c1f5e0b33fb9944dc7210c82ca11f42d67ce04fd9b0bc77d640cf9359"
     },
     {
       "path": "docs/api/gui/check-box-props/index.html",
-      "sha256": "06e11f1a8368484f2ef2005164d1bd5ebc7b17f5bb8ca6c1f63f387768405e5d"
+      "sha256": "7b14ae5cdfe0af9b5b667f7de72f27d5dbc385b241f3a1d51bee7d41f73574b3"
+    },
+    {
+      "path": "docs/api/gui/color-picker/index.html",
+      "sha256": "c5688f43112118ef0d6b68a4da8ebfc1428b25bd24207be93fde517fe41d9fe8"
+    },
+    {
+      "path": "docs/api/gui/color-picker-props/index.html",
+      "sha256": "6538bbef1854047fcf9cbf69258521720de0bf73c81e50c4280ff14433611913"
+    },
+    {
+      "path": "docs/api/gui/color-view/index.html",
+      "sha256": "ba859fed91add744eea8144fee638661e5006eedb34ae1544753115f20b0b80d"
+    },
+    {
+      "path": "docs/api/gui/color-view-props/index.html",
+      "sha256": "91bb57278661645da46efa0f543200aacd72bb23bc2ac1585f66789f511edf33"
     },
     {
       "path": "docs/api/gui/combo-box/index.html",
-      "sha256": "edd1f098813d0d464c37ae5cd0266f16ebd326fed56ac52849af6f5e7dfc5b08"
+      "sha256": "66b32baa0985d85e9241b194b1598f201503da424cd0100eb15abf2a51fad64d"
     },
     {
       "path": "docs/api/gui/combo-box-props/index.html",
-      "sha256": "118d9262921e92b0d4a3d531e71f4584b436defe91e9e619a1f3b19787c38a91"
+      "sha256": "6dff2d6f7e261717e20687d066745ac3b1669c4093da0f5020e560fe521ebf5b"
+    },
+    {
+      "path": "docs/api/gui/command-button/index.html",
+      "sha256": "da41361c33c5749a34411b49c7292fd96683fc455c2faed2f14611d63fc68f29"
+    },
+    {
+      "path": "docs/api/gui/command-key-handler/index.html",
+      "sha256": "7c37a4fe08fd2a8c2e54088c453a5e5b9d05e4fa15e38d05df9723e0a4578be5"
+    },
+    {
+      "path": "docs/api/gui/command-menu/index.html",
+      "sha256": "500a821c12796df550d946bbcc31f83affbc79c6db77e29c8dd41587fec81133"
+    },
+    {
+      "path": "docs/api/gui/commit-desktop-edits/index.html",
+      "sha256": "ff99198998c8a474aa3988253e959f993c655b3a1ec1f91d11816a46bc43745a"
     },
     {
       "path": "docs/api/gui/common-props/index.html",
-      "sha256": "df61475b7b53936a469097126c4637fc71f77ea64894f697c3d2c6a8993e54d3"
+      "sha256": "e439b722b73ff22da4ea0c6bc439bdf684c63520e651f36a518105b13d2b255a"
     },
     {
       "path": "docs/api/gui/component/index.html",
-      "sha256": "2d750a8ffca90362fe2b6e249edaa2d24ef3052b0bc6c38232317cdbd8eb112b"
+      "sha256": "69b237023a532064c002281c459203286704c3ab5505ec4de4564eb04c95e7d9"
     },
     {
       "path": "docs/api/gui/control-ref/index.html",
-      "sha256": "0518778c84db54003d759fd385f3c28bfdad5ca0cbe669c19bf23e2deb9d8e2e"
+      "sha256": "4e8bc65c82958b34b5023b8da74b8a75c9cacd8f47e90dec605e2b8dc1e6a296"
     },
     {
       "path": "docs/api/gui/create-control-ref/index.html",
-      "sha256": "76bddfc76c1ee74e405e058b1f2269652f982f03b148c25335cc59cd70d5507f"
+      "sha256": "8da9b3e7c239d824d7a7b74095a83438d5087b7b8db64e91c13c1d17c6bf10f1"
     },
     {
       "path": "docs/api/gui/create-desktop-application/index.html",
-      "sha256": "132eb2528d4bae3cb99c5eab70458f5f166bb7acd39a979c1942ef0fc4558379"
+      "sha256": "32eaa2cb4dc73380e549ba0d9542615c1761eb5d9e4fef1fd65a55f85c7632d8"
     },
     {
       "path": "docs/api/gui/create-desktop-test-driver/index.html",
-      "sha256": "329c4c55251c9383175c0032e523d0277c1c7021ec50b626929e3208b9ab1dcc"
+      "sha256": "db5231104b91f074b51f8ff0bdd49a97a583877772f47fbb0977d727deec0cab"
+    },
+    {
+      "path": "docs/api/gui/create-serial-task/index.html",
+      "sha256": "3e6db301db320e3d57c9df699fb05bf4038aad60743071deee27659e1b6ed82e"
     },
     {
       "path": "docs/api/gui/create-signal/index.html",
-      "sha256": "50d15a91d013c73ae3eb0def4aa094f3257c88170ac14f0b89a90b0143e061b3"
+      "sha256": "0919cd155876bdb703048058c982255ea36a128011bd03239507bed6140d3683"
     },
     {
       "path": "docs/api/gui/create-tree/index.html",
-      "sha256": "19f944e7640a4c4ebb265400bb3387e0a2e4e5aacd38b7f948d502032b1d97e5"
+      "sha256": "6aa6ac9096859ed6348e21f919bc9b8c164a76e889ebb557908ed522125512cb"
     },
     {
       "path": "docs/api/gui/create-virtual-data-grid/index.html",
-      "sha256": "48e757446e4b0c53cb6c5ff2dd2d716dc33046d590a448c00f551f6dc13aa99f"
+      "sha256": "55d4562a7f9ed767c9a2a6be7a80c32555e5790eb15c2e5fa4b805d37b2b5e0b"
     },
     {
       "path": "docs/api/gui/create-virtual-list/index.html",
-      "sha256": "a0efa7bb46e5bfeba31bd7a75108e5363f5ae45c97cfb690c337bee26ddbb7ff"
+      "sha256": "9500bbcabb7a349ed57ab5007b79da65ff7ed6de0b138d60e94cc6776cb158cc"
     },
     {
       "path": "docs/api/gui/custom-control-component/index.html",
-      "sha256": "1823e2a7df9ac451c9c41181285860effab38f7e577770f0a64a4bda82731985"
+      "sha256": "441fd9a44fb94883480cf604581de715f7f10f45a5f55c80d7b0de2a8de8135b"
+    },
+    {
+      "path": "docs/api/gui/dark-palette/index.html",
+      "sha256": "9c0461b7fd61a15a55e5222c552ae3e6ee8b7f76a91c056d2d1cec4208df1090"
     },
     {
       "path": "docs/api/gui/data-grid-column/index.html",
-      "sha256": "a55e24fa63567a81617cec7d2827b73e37d8227e801184669ae4d7f6c499cc86"
+      "sha256": "3d5c04e98565dfaf5bf9ae5cd321982edec4b05e2dad6bd46a1917ffd2b7eea9"
     },
     {
       "path": "docs/api/gui/date-picker/index.html",
-      "sha256": "989a1e8e6338ecb97e910f227be2b45d276d77f4088d835f1ed344dea5ee7c62"
+      "sha256": "ed141e9ddb315e135a59d8dbca6d08e25ab155507d6d99a0c6f105063b801ee9"
     },
     {
       "path": "docs/api/gui/date-picker-props/index.html",
-      "sha256": "b5e2fe2f62e1d844ca580042ed35ed372279c0922f339398cedc630441ff76e3"
+      "sha256": "e570db99a3da0439b0dc7b65e5769c43345b7bb7872f6fbea490467963986384"
     },
     {
       "path": "docs/api/gui/define-custom-control/index.html",
-      "sha256": "528cce94acc645447b0a97fbf1f75cf19e9c208affe4df67d41eccc775e731e3"
+      "sha256": "ca6e4ba3e09449db5daacc2685b9c15b55aeb4f0bdffac0bbe2fd52ec8ef477c"
+    },
+    {
+      "path": "docs/api/gui/desktop-styles/index.html",
+      "sha256": "39f0c55bab24a0ee3e49b91aed43329c637d4df003a1c50016957460ec434e21"
     },
     {
       "path": "docs/api/gui/desktop-application/index.html",
-      "sha256": "944f362ce1a4ce0a629aa4955af659db5c0f79843b0ace3b5e31ee68e09a8462"
+      "sha256": "e52316d7c6acea37cb5b5d06b4721e1e57b9f3310b282827b198f2761feabd45"
     },
     {
       "path": "docs/api/gui/desktop-application-options/index.html",
-      "sha256": "95f23ccdc57b3f709a774abb7d4782dc725fee220a11cb04edbcd6fddd5f7d7d"
+      "sha256": "b75e49ecbffdb0551caf99ce2745fac133ab0ce0ed70951e709a33a867978295"
+    },
+    {
+      "path": "docs/api/gui/desktop-command/index.html",
+      "sha256": "a3a372900db5adda7bd2c2546d50b951b21807b305561061a5fa2ef736dfac1b"
     },
     {
       "path": "docs/api/gui/desktop-control-kind/index.html",
-      "sha256": "d70efd542590f71e9dd98ee9cd0d49a5110fa6ab4c1836723a70cad32e96f1a2"
+      "sha256": "fb8b03971a5f892b76b26950a5cf8562f55ab1400056fdd0a33bf3c8d3e48f21"
     },
     {
       "path": "docs/api/gui/desktop-display-bounds/index.html",
-      "sha256": "c47f564273b7dfe88aa5f8baec25f8cfe8c3953a529fe820b0b0ea263d4ad990"
+      "sha256": "7b6939db10314fd2c4717b45a56b60d72281b6440c6e34b71314242e7fc9e255"
     },
     {
       "path": "docs/api/gui/desktop-display-info/index.html",
-      "sha256": "146f0b96005c2715e9b6dbfeed59d7e39a4da50f52e6f91ac02842f31aefc6aa"
+      "sha256": "38fba7207fe6d9d3ca1f2b25a80a362da78f6e0622b91ee44df0758070e5811d"
     },
     {
       "path": "docs/api/gui/desktop-display-size/index.html",
-      "sha256": "be4a2ad73e11e4907db0f0edc89ba27470d5aed223159aeeeab3d3f37bffff29"
+      "sha256": "f36667283b92a063b2a058bae799ef8d3bdb400141785ae81b4c1168aad684df"
     },
     {
       "path": "docs/api/gui/desktop-inspector-snapshot/index.html",
-      "sha256": "b3a699203255a153e74fe6dcdc992d441130be0e4fbbf8176c9370c3f167f181"
+      "sha256": "7a0057783469880dde6ae018136e0d82051a031e97c4f6576cf8dfe300ac01a1"
     },
     {
       "path": "docs/api/gui/desktop-notification-options/index.html",
-      "sha256": "6a708ec768146b94251e54ccf3f4af2ef5a7e32759afd9fc0673d5b47b6f6d27"
+      "sha256": "2aa82772890e026b8ca1ca440cc6860f613b577bfb0a463158991bd026a1d1c9"
+    },
+    {
+      "path": "docs/api/gui/desktop-palette/index.html",
+      "sha256": "670e4bb75bd5d474704dbdabee215deb310b7baa65ed603e1f862c14428bbcb1"
     },
     {
       "path": "docs/api/gui/desktop-platform-info/index.html",
-      "sha256": "da7a77bba76ddf6f50defba7021d25147f11ada0bb30f491bcc3f64246d1e3f3"
+      "sha256": "b5b3ec97f318c75561ccd3101e0710db78d1dd89ab71d55f396d5dcbbaad07a9"
     },
     {
       "path": "docs/api/gui/desktop-resource-reference/index.html",
-      "sha256": "adee4de1f1c19d25d8ec3cd3421a0805bd87bfcc1380495e6648c381297c8974"
+      "sha256": "e2d0e28313953351b2cc8d684a2ae2969cc3165813f0383a0002243e4bd18fab"
     },
     {
       "path": "docs/api/gui/desktop-resource-value/index.html",
-      "sha256": "4278c905f03ef69949066a91bbb1886ef1b6feba7fca41fc77726474ab228eed"
+      "sha256": "1e27eaae3bed39583ec17a49493f35404f9aab4fe62432801c22f1b9394f7f45"
     },
     {
       "path": "docs/api/gui/desktop-shutdown-mode/index.html",
-      "sha256": "bf78f040a03b73e0a6295c3b85acc41869f339d72f3a3097af9c585d0116b89c"
+      "sha256": "c1db972c712dd06cae3c4e28f6fd70415700fd0ac906c2b02f0b9868f42b88aa"
     },
     {
       "path": "docs/api/gui/desktop-style/index.html",
-      "sha256": "afba74a5986539e6f358f1c734b7a2c346581e4c80f428a18e1d81bd2d90c5d0"
+      "sha256": "12729fcb1a201636fb4a745233db0813ed364d026c051bca3a4b17dba848f235"
     },
     {
       "path": "docs/api/gui/desktop-style-selector/index.html",
-      "sha256": "37ded63d9e8aad0762cd462fa9c1543a9b47409988768fcccf8aa14e8f3ee848"
+      "sha256": "095b438fe76f5d081cbe380903e04a33c8386fee8fe6b647bb7e413702c8eda1"
     },
     {
       "path": "docs/api/gui/desktop-style-setters/index.html",
-      "sha256": "c959be4efe854f82d219b2bf9c5ca1f8b9496869d49d339f7f9aad4edb03c28b"
+      "sha256": "5d3e419f3056bb4aa69751b4e4fce7fd529a24b4b8fde44826f928d0c4580d89"
     },
     {
       "path": "docs/api/gui/desktop-style-value/index.html",
-      "sha256": "5b83640306b6311281e17e0b575c5ebe3b4f41cdba8adcd122b5f767f4d5a24f"
+      "sha256": "8c039da696a5c325c58b1685066e64f5c149eb9ba2869fb3c311f83e773e77f5"
     },
     {
       "path": "docs/api/gui/desktop-test-driver/index.html",
-      "sha256": "78bc4f4d414ad0be037640274173fc1321a5e41411a775e32a88fdf74c27948e"
+      "sha256": "a0670f30ac7c104de20ae384a4c49ed7d06f451cc2cc26139bbfddc09bfd7cb1"
     },
     {
       "path": "docs/api/gui/desktop-test-property/index.html",
-      "sha256": "7fd70e39f1cc97734686d74bdcad350cc18b3765e5b8296d4e4e8569a7bb0c5a"
+      "sha256": "88e76300ff8341e3751b0aadf74922364dc9c90307571348675bfa835dfde372"
     },
     {
       "path": "docs/api/gui/desktop-tray-icon/index.html",
-      "sha256": "a0ce1a40d981a0f5165c4878aa1193f4cb586ea82686cc56c7d77508d1fdfab6"
+      "sha256": "c152be83c938127be2a65262ae7c49e1859630d63f87f825d3da0e08b48902cc"
     },
     {
       "path": "docs/api/gui/desktop-window/index.html",
-      "sha256": "f0544a84a582b1a1c51910239bd2472de285ab950a64116145231d3edb418a7a"
+      "sha256": "1293f22673fb9eba185e85ced5aa426c7742df6c9b915c9272adeaaf0f502851"
     },
     {
       "path": "docs/api/gui/desktop-window-options/index.html",
-      "sha256": "a9a428dd9dbe4df15f4b9e10c6ad96dcbfb00434582ae479a071942f0286e4d0"
+      "sha256": "9109b57f4092ed98024ae642b0ddb81d33aa60e1a8564a4a7a1e5f8283abc390"
+    },
+    {
+      "path": "docs/api/gui/dialog-context/index.html",
+      "sha256": "42ffc296108497a4d2a520b9e0462fc68053ee3718fc5b7de47d69adad028c02"
+    },
+    {
+      "path": "docs/api/gui/dialog-options/index.html",
+      "sha256": "6f436cd3f99b708f740de9d08e6808518e8bf94988950e2ae60521ba1d41dab2"
     },
     {
       "path": "docs/api/gui/dispatch/index.html",
-      "sha256": "214f062655e01dc2234d3186fd56f7148eeb5e38e7a03a91882c7f68844eb3bc"
+      "sha256": "421bd294beb90c7334001c996b3fbcd69362e37f0534cea6050d97ef13bfcfc8"
     },
     {
       "path": "docs/api/gui/dock/index.html",
-      "sha256": "1a9215fb55db0abc731a29601e4d47fb0b0520e0946652b3adf855cb6404b6d2"
+      "sha256": "42b4a870465867febe7140343fb6bee920420f267e7f54f7d8ec60f7aff5a5cf"
     },
     {
       "path": "docs/api/gui/dock-panel/index.html",
-      "sha256": "b3923338db360098187c781ba0494235b4c4748968cf6908e3f7cd6c1d3f0d91"
+      "sha256": "038fb6a285ddff882978bc6631d1d5f229436ec14216a77c6f2a26b4a74a7ae8"
     },
     {
       "path": "docs/api/gui/dock-panel-props/index.html",
-      "sha256": "0ca6a68d59d09f601a18ae0834013a421c0dc8baeaf6bd8abb4386d9fc1d9976"
+      "sha256": "d29cdd0482d661b4a5e70b7dd47ce4c32be58c0a17ae96c37a46e553907d89c7"
     },
     {
       "path": "docs/api/gui/drawing-canvas/index.html",
-      "sha256": "ca8b3205509e46c4b9974008626a58acf3ff963497f2f68cb72b4cc6510ee7e0"
+      "sha256": "1d40f5cd30c0b3d1c9d1e80392519cf273c0f608553d7cd9117e2651d9550102"
     },
     {
       "path": "docs/api/gui/drawing-canvas-props/index.html",
-      "sha256": "4e2369e9e39823f9cf351f26d16d436423e301d6f0f6ea12e3492bede87f7c01"
+      "sha256": "e87a06a79fcb5e71a1ae9749aa1bb8522ed8476c541cb9044dd17823e7dc3892"
     },
     {
       "path": "docs/api/gui/drawing-command/index.html",
-      "sha256": "7e3a27cdede056f3c155f867e8c0d85e3701f90eb009a193ff3544ffdd3a76a4"
+      "sha256": "8fafa56c9c28315aa80d07f62a7f0b02da637434391a8d489b3be44c597da3ab"
     },
     {
       "path": "docs/api/gui/drawing-composite-mode/index.html",
-      "sha256": "d567d45df14d915a679905ba11680c3f0d466978e840db5631ba9a3a295a69ad"
+      "sha256": "9991296dfb36699def5deb8283f877294ef5b7a1eaefbb39325ce53c13963fdb"
     },
     {
       "path": "docs/api/gui/drawing-document/index.html",
-      "sha256": "d51b276a5f971ed5d49d2be7046364a6e8a3410d472be319a2141f18f44978e1"
+      "sha256": "0b584156f24264090101a9c190e0821291cf2fe21b6a2a2164ca640b284803b8"
     },
     {
       "path": "docs/api/gui/drawing-effect/index.html",
-      "sha256": "1aa0f21b44ff88ecc75598806f86a9d38e42ee9c7cb6228d321c8b5f8169f03a"
+      "sha256": "cf783e562488b81e4f1792b160b366da293ce25f3a6fa08eeb00bc657838ba1d"
     },
     {
       "path": "docs/api/gui/drawing-flood-fill-options/index.html",
-      "sha256": "63d2b27b0074360b87623458362f25e10ce36041abdcb9cb24ab79340bad7e20"
+      "sha256": "1745bb54d50e9e4419c7aaf15b62f8484c87d785916d6d6a46ec4d7070bb0689"
     },
     {
       "path": "docs/api/gui/drawing-flood-fill-result/index.html",
-      "sha256": "51dd201dfa5d9a44d1be901474b172f7c7b87ec4f71ea5485cbba874ee441490"
+      "sha256": "d9c73303ab481f50928db964ac9aaa11b0f43d1ede04c5d3492f649db132caa5"
     },
     {
       "path": "docs/api/gui/drawing-image/index.html",
-      "sha256": "09d332b0b3b2f78048b9a10e1000893f4bee89bc59cf54089664f36e1a412432"
+      "sha256": "ce979799d6014a27480f513f19b7c8ba2e4cd1f75be3b65d4981b07a66311928"
     },
     {
       "path": "docs/api/gui/drawing-layer/index.html",
-      "sha256": "158a9ff8ea0e8dce79a1750dd79140fc855ed4b138266bf42842e2771139350a"
+      "sha256": "e81188d645dd3188e04f3934a773346ad494d0aed1abf9974b42eb09a35f1483"
     },
     {
       "path": "docs/api/gui/drawing-line-cap/index.html",
-      "sha256": "8345a4b31c2549cfe6c0148d9741ead20ce69141a849b70e313514306e4d5483"
+      "sha256": "6c42dc60f48dfa6cfdd49e6f8ce17c4262c8479157eecee6ce8ae19bbef9b4eb"
     },
     {
       "path": "docs/api/gui/drawing-line-join/index.html",
-      "sha256": "24b0d82b1c2511d61e55ba71b657701bdcb329f84f174c8b9d86f6ef7471a435"
+      "sha256": "fbd140d20b8982767d8c8c651e3695913b396c96590f8078cd3e03eda86b5e6f"
     },
     {
       "path": "docs/api/gui/drawing-pixel/index.html",
-      "sha256": "578238bcd353eef639712d3728a506d1b5c3c683367718bc37082773b818aca9"
+      "sha256": "5527244a9d666fac05f7c83fa6771dab51d2f4f7aa361e4599d54ccaa8ed45b3"
     },
     {
       "path": "docs/api/gui/drawing-point/index.html",
-      "sha256": "2f1656e904300dbe1a85efbc92a79df5bba27985eb8eec4fb133a520fcc04a05"
+      "sha256": "c0ef294729c9d15066bd22feb9654ea0edb634b2912ca13380fd4a469287efb4"
+    },
+    {
+      "path": "docs/api/gui/drawing-task/index.html",
+      "sha256": "7b1495f0bb46253bb3e5b0b8fd8b2ae761fe4f14baf680a554b9bfb128d39e42"
     },
     {
       "path": "docs/api/gui/drop-effect/index.html",
-      "sha256": "9b7cd9b47e0122a9dbbaaeb6b25cd5e1790b34bd9021aa2d5e6096702a6cc932"
+      "sha256": "f25b53045b24aae794bf022bfbd81c7c8d448efcd7664ee64988471615c99ed5"
     },
     {
       "path": "docs/api/gui/drop-event/index.html",
-      "sha256": "11eb06081ee080610e5c0ec0e977b0e660bf6ef99b2f222c82847f57ae063f3f"
+      "sha256": "31035fb42c610cffbd3b662b30d2b82004ae1b79791621a902c811ba9d6f447c"
     },
     {
       "path": "docs/api/gui/error-boundary/index.html",
-      "sha256": "588c62bc7693d79403c39ba88f07b996acd17ec11c131b6c8a222f5df2ffb084"
+      "sha256": "b5f0c0a40ff39ef100c74c3fd094256a0067b206021be95dc06c67c247944a41"
     },
     {
       "path": "docs/api/gui/error-boundary-props/index.html",
-      "sha256": "e00ddc0cff71951bb57f4bd7c269e7730662c7889f1a1882026e9a689d345495"
+      "sha256": "b31528c154addbf53d7bfca26e5a564b68d9a9ae7c398f3a2add7ca01ac225f9"
+    },
+    {
+      "path": "docs/api/gui/field/index.html",
+      "sha256": "4aba6c4014f26eab0756239ac390872c56a2b7445f16ebee498858d40b0dde63"
     },
     {
       "path": "docs/api/gui/file-filter/index.html",
-      "sha256": "ea5ecf8c74d5bb62db98f5faaf1e1dc7fe723dd5e27e77edbbf5b16dacca6354"
+      "sha256": "688efbb31eff033f4f6e61659453a512e8ae2b9caa5f083a1e1f1961d2071fa9"
+    },
+    {
+      "path": "docs/api/gui/find-command/index.html",
+      "sha256": "a9c3a596f11fca95d8dbef1b3a61d71c6c1a908a0332647c4fa0dfa575993744"
+    },
+    {
+      "path": "docs/api/gui/fit-zoom/index.html",
+      "sha256": "b6a30b0b620ae6ae16f3dc37ca66c2a60760fe05c497be20ee56c3bf13bc63ab"
     },
     {
       "path": "docs/api/gui/flood-fill-drawing/index.html",
-      "sha256": "a7b66175b023e166919e739d9a4669057918ebed7b5e51f87faaddbb291b260a"
+      "sha256": "5c185d35dbb75f7ab1d06001ecb7e179c2e4580171058f8734ba24a315f4f9d7"
     },
     {
       "path": "docs/api/gui/folder-dialog-options/index.html",
-      "sha256": "f2a3391fb6e7cf192e0a353aa736462d34fdbb1a807ed2b3ef298a4b52c5df9b"
+      "sha256": "e0ef0fcb87526026f4aee4da850af4d3e5e313a5391536222739ef7031788c23"
     },
     {
       "path": "docs/api/gui/font-weight/index.html",
-      "sha256": "349e3194a121b773ccc1a712d3d4ee5d6c07910667254de621c36ed71af4d76a"
+      "sha256": "2b53d76841892436e1940678a6f5764015e230728d5ea69ea4fd2a2b6577a7d2"
     },
     {
       "path": "docs/api/gui/index-fragment/index.html",
-      "sha256": "bfa27df6cc88a3be73c373d5e48bbc1fe54722df3bde17a8c1981496929f5395"
+      "sha256": "dbb95b0789ae90e98d4f7ef82975e0efe042ec319525729ba9e6ff4582ed30c4"
     },
     {
       "path": "docs/api/gui/jsx-dev-runtime-fragment/index.html",
-      "sha256": "0d6a0c5a5ae41fa870d732cac5d77321bca3ee85445b837f28a659e6108caee6"
+      "sha256": "41746ee8490898d85478b429e7c674ba2300083f3e67d04dc13efa31557dd57b"
     },
     {
       "path": "docs/api/gui/jsx-runtime-fragment/index.html",
-      "sha256": "93413a28fea5b2d91895b9225a1cd1f75e1cc746fb89d601ce50521ab7581668"
+      "sha256": "6bf452b5d4f5a792e2bf3e0d0fa05ca7b3f1697d6ef9c0f9dd0947889567d6fe"
     },
     {
       "path": "docs/api/gui/get-desktop-displays/index.html",
-      "sha256": "184b7e42170d8484030cafd76e014968dcab4a02a41a60c3984b725b56221bc2"
+      "sha256": "99de6b7da308a8eb21eaa71c1b8aa1dc19dc647469681405a690aa663ac181fa"
     },
     {
       "path": "docs/api/gui/get-desktop-platform-info/index.html",
-      "sha256": "f462fd024eefd436a313129aa572680f05d8465f53da9a41b9157f05a6e9187b"
+      "sha256": "d3626cd47ad0a2234292f2dbecb98a06eba44af7e0f7491b08ec716181cb6d7b"
     },
     {
       "path": "docs/api/gui/get-image-dimensions/index.html",
-      "sha256": "08a1160ff6bd8e340c26b7c5551af831af6e0d8b5febe4d423bf14cc088cc531"
+      "sha256": "ef35e8754ee415572bdba9c0225ac87a7493a52255ea05886c6c29a8e5bf3387"
     },
     {
       "path": "docs/api/gui/get-launch-arguments/index.html",
-      "sha256": "94978841537ab911519130097f04d0995d42bbbb7e60ae77cd113ef803232004"
+      "sha256": "c7bbfc0f2dc2a25a09fa9af86e718f7447fed10b280e4d1a32990cba0c13413a"
     },
     {
       "path": "docs/api/gui/grid/index.html",
-      "sha256": "41c87767fa882169c720fceb7152d4c9c919ba7ed7e707005a807b100295291b"
+      "sha256": "99029d0db2839bb0fa85a69478f9e48d0bee6060d39fb1972cf811970887ab19"
     },
     {
       "path": "docs/api/gui/grid-handle/index.html",
-      "sha256": "9c3ec034cd8fa1ac944e9e2fdfea3f4281059828a8bfe13f6b57e43c1d116d38"
+      "sha256": "750ed39cb377497e6e212d9220ab0a295fc6b9fc729bc4c56a1960011e8f5951"
     },
     {
       "path": "docs/api/gui/grid-props/index.html",
-      "sha256": "b8ff128f6cfec5e0bd65ab58ae8f3d4c3008136982dade4356fec9db8b2aed56"
+      "sha256": "838f4cc6283b833f8ced850aee49284f0377f4194b5ba2aeb0c86994ac4a537b"
     },
     {
       "path": "docs/api/gui/gui-child/index.html",
-      "sha256": "6bddefac28bf2b0aad825844b0889b66eac0a77cd618f03ec18dd78787552e4f"
+      "sha256": "67662b5488138def88cca916a00d04d19fb66e4e553d58239a64e01f62ee7322"
     },
     {
       "path": "docs/api/gui/gui-child-array/index.html",
-      "sha256": "3702730269b88988ebdb4a548909e42c777b8b91774462ac672924cf168488a9"
+      "sha256": "cf6fad1353a8d51dcb61626e3c7311522d3aff27044cb6a6f415bea2e7214b3a"
     },
     {
       "path": "docs/api/gui/gui-element/index.html",
-      "sha256": "bf8529e830edbebeebaa5b28e235de611b16075db2049323d1d9546c3cbf34b2"
+      "sha256": "4a49c6a30c36633afecf0050eb84202d2ea0a7dd8db54375517d6d9ffea10783"
     },
     {
       "path": "docs/api/gui/horizontal-alignment/index.html",
-      "sha256": "513db60506bfad3d5d4d6be20f4935160930c277b2ca11d526de3fd0b3560212"
+      "sha256": "2c798d4d15ebf5e45cb143a84969a6a5c6a0944eab507bfc5acf32af57c5be82"
+    },
+    {
+      "path": "docs/api/gui/icon-button/index.html",
+      "sha256": "84d4f22287b6b8aecdf78aa1544508b44b660413e29718f2ec168fb54be63ff4"
     },
     {
       "path": "docs/api/gui/image/index.html",
-      "sha256": "c983be2993aa11df5965a5623f55b869656e464a26d90384b52eecab5de44402"
+      "sha256": "3c3399a291e9a3525d76bda7f1a16b6b6e6ef485df10d9b2ffe8a4a64962a285"
     },
     {
       "path": "docs/api/gui/image-dimensions/index.html",
-      "sha256": "74c09f52ff7b5b99bf452ed9e5ee8c1927094ede26bd2ad1028078572de8eb4c"
+      "sha256": "e1dcd8f7ae053fc7bacd1bdc05c634fe1fe6c8da15d10d2cba12678b621ce76b"
     },
     {
       "path": "docs/api/gui/image-props/index.html",
-      "sha256": "a81326d10710e6e08036a74339ba116defc67a392535e158ea2a708c16c7e9f8"
+      "sha256": "5212b5c5534ce652d910d2297e87cd6ce820d261f7941305386023dd7fcda4a9"
     },
     {
       "path": "docs/api/gui/inspect-desktop-tree/index.html",
-      "sha256": "a9a831523ab28d373b6a1822f4b6c1fab6a05917a7dbabbc464752af5e15aa35"
+      "sha256": "18b08c8bf553b99be23b2cf7c535028486b5e37825f3e1cc589d7e016893498d"
+    },
+    {
+      "path": "docs/api/gui/inspector/index.html",
+      "sha256": "6c1d67f5a9acdee07cd56dfe2dc535aa543f42eb9b5e2d3d5ae685317cc9139a"
     },
     {
       "path": "docs/api/gui/inspector-bounds/index.html",
-      "sha256": "a8448ac7ba93c05167c8d06017fbf7d1a3894ba5c98a476838a498af443d18b7"
+      "sha256": "5ba80163342ab82c5749f8ed5a5bf65538ddbd8e2c9e6c8851000c702f23a40c"
     },
     {
       "path": "docs/api/gui/inspector-node/index.html",
-      "sha256": "2e4243b9daa8e6bee9aeaa7980e1433c59a122171e53c1e73a1708e0c16146ce"
+      "sha256": "3507eab02394dc12d782def200001f6c70d383b6d75fa58cfb3abc4c84f1acf8"
     },
     {
       "path": "docs/api/gui/inspector-source-location/index.html",
-      "sha256": "f304e7ac2bdeaad2dab200202fb4d24943b1b2b05bd17d960f568cc04818491f"
+      "sha256": "f460a4660aa02f8c2245044cf674291bfefe21aadfcb1b51c20983d32d4c26ed"
     },
     {
       "path": "docs/api/gui/item-key/index.html",
-      "sha256": "bc31b0340220c4db22ee6eb6c3345406e01bd7244cb7508f7a9e60134f7a0b94"
+      "sha256": "873012103bd49c807a543508964d17d541e2db52308914ce80d40001dbb0e844"
     },
     {
       "path": "docs/api/gui/items-control/index.html",
-      "sha256": "a4eb73012a39cd3cfe9c33cc8f8b0430c46a122d249ad0cc6b20793ee69e8582"
+      "sha256": "36d316c86457157cdb957351a524b08f831355376086a717e65b783d3130d2a5"
     },
     {
       "path": "docs/api/gui/items-control-props/index.html",
-      "sha256": "632428042c6a94d538b66f06b4144915da289305ab01d6cade76bb2ba4561196"
+      "sha256": "ab685e52ff40b9997abd7565e1a8a54fc05687e2e8d9c6c4803e3468ec014e8e"
     },
     {
       "path": "docs/api/gui/item-template/index.html",
-      "sha256": "d17625a3808898ef0db4d81c5293479dd346045078d1ff4bc35113504f46aa3f"
+      "sha256": "0d840cba6feb305bad3b87d411c7b7838489601e2e0ff996466bd9d0db8eb819"
     },
     {
       "path": "docs/api/gui/jsx/index.html",
-      "sha256": "d49425eb7622ba3259fb5f896fb9c4349ea299061edad628d82b0a27b816e250"
+      "sha256": "bf7031f7c6fbb9737b5b60dc21458a09928841c22dafb49b62b28a1c50443751"
     },
     {
       "path": "docs/api/gui/jsx-dev-runtime-jsx-dev/index.html",
-      "sha256": "ba5c3137896689dfa353b94020f46a09a4a7a0aa085e94552169a5973d7f6b8d"
+      "sha256": "7167400a370fdd063e8425b75fd6ee070b7ac3f22af0bd42110cb746441afcf3"
     },
     {
       "path": "docs/api/gui/jsx-runtime-jsx-dev/index.html",
-      "sha256": "702621ae7f9ab085beb9c3ef3997cada4a233cb6d9982f1c6002a44569203f1b"
+      "sha256": "7945d21af472f972bb312fb4cb0f68fe1845fa62cf25b42273490463bd36c12c"
     },
     {
       "path": "docs/api/gui/jsxs/index.html",
-      "sha256": "2f46891319e7712032b7d7f00ef8eb4aba77afb23e6fa92b50ec590d0b67ad90"
+      "sha256": "cad9884e46cdafffb2d7008d996216c7dbfa8f6f2f0f6e0ef4576f8870a848a2"
     },
     {
       "path": "docs/api/gui/key-event/index.html",
-      "sha256": "cf1a84efc44b827a2ea75eaa04da6f5a24bce836d7e108e806cc512df54274d5"
+      "sha256": "1102e83c13385db6e122646bb47c24e7d1a4167bfac91854f2d39454ace9c57b"
+    },
+    {
+      "path": "docs/api/gui/light-palette/index.html",
+      "sha256": "367b9298f7838c2f79a1f96ee930c7e018c42782e2f04fc49a58a5d8e4113f94"
     },
     {
       "path": "docs/api/gui/list-box/index.html",
-      "sha256": "a7078adecdb7f9821d576f8b2ecd2a78e973053c10880d7aa4915201b7020e4b"
+      "sha256": "999a1b283874f5593a10e1090c22c7333d46e509dfafc078dfb783b39205cfe6"
     },
     {
       "path": "docs/api/gui/list-box-props/index.html",
-      "sha256": "85b86f1afd3f7d6e0b596ce8ab147e28299a9160dc1faeefa5a6c5ce2f4a0c54"
+      "sha256": "57fc37c83b6e239b233d9fdb9ef6687112646b0caaea330c4bd2ac00c2458242"
     },
     {
       "path": "docs/api/gui/menu/index.html",
-      "sha256": "a6d909a41cf0fcb4a2247fa9ccfe701d66a6791d520d5e0a8a94fc668715bf4f"
+      "sha256": "e5b3af32728196a855b211782408a70a61368271d0010d05558006d6dc9c6691"
     },
     {
       "path": "docs/api/gui/menu-item/index.html",
-      "sha256": "b5469702e88c2a6de635257fe65ee4bb40a88d7f24cb1ee45a7faf1690f5c783"
+      "sha256": "9dbf7761c8f0a4c8875e3f20b56d211ba641d148dfe4264a878efd347e9e4198"
     },
     {
       "path": "docs/api/gui/menu-item-props/index.html",
-      "sha256": "f5195d817190424020c3b216f42949f32f31441e6110601df00f05a3cff71a02"
+      "sha256": "4cf9556a5cff241015a85b6d173d36269013939826ee71e8e1f0582e157ff692"
     },
     {
       "path": "docs/api/gui/menu-props/index.html",
-      "sha256": "8d064b67532c5567288df2f21a889393ade648e80921dca506a9d90affb9d76d"
+      "sha256": "a7953f2b3e19705757ff261f1c5075d3e81ec6e1523ff9ed6b98de2869aaae1e"
     },
     {
       "path": "docs/api/gui/message-dialog-options/index.html",
-      "sha256": "4b14b92c5198389d91a0aecdfd351ab49495f9234cc521dbbcef19471dcd4aae"
+      "sha256": "b2ee8fa766a5491bd375b54e73af9a54a0592d0475eeb1ff0410183c278bd1e5"
     },
     {
       "path": "docs/api/gui/message-dialog-result/index.html",
-      "sha256": "d5f578cd010813bf0e4600bd08feec22ea9f8965c61c1d7c7390208cd1d73bba"
+      "sha256": "7294215c551d9019f13150e3547513aaa6746f302d2429c04557d60b7055af5d"
     },
     {
       "path": "docs/api/gui/mutable-ref/index.html",
-      "sha256": "8af97308e234fadbf845a7b3c0770d9fa2a3c4e4b314e8eccf74d132f9fd95aa"
+      "sha256": "e09b8a56a6edd035d889dc9f038443f1f64b00972d4db83644620b52617055f8"
+    },
+    {
+      "path": "docs/api/gui/normalize-hex-color/index.html",
+      "sha256": "47f039c2c0a8e0322c346a3e5089d64c97e9ede2f6e341c51139cc034313730c"
+    },
+    {
+      "path": "docs/api/gui/number-field/index.html",
+      "sha256": "7b4c625f3e1f7b53e4587e5e1c9add5d358cc2851a014fc6fa2704c133f6f64a"
     },
     {
       "path": "docs/api/gui/numeric-up-down/index.html",
-      "sha256": "b02a6493075fac06a3cf7eb84c214db8fdffa17db6e334dd5b367ab98096844a"
+      "sha256": "e647c32f27bc05c137d06704323a3b89482dd27f9e8fe0069f1d671b58cb2b8b"
     },
     {
       "path": "docs/api/gui/numeric-up-down-props/index.html",
-      "sha256": "8672e18bb02b473f0ca9741e8291a7853c83b265a8256878d7bfd461c5ba0ce8"
+      "sha256": "529d693e4d0ba81264992a90b2368d23f2a9a0d5b995ac814111924f02204aba"
     },
     {
       "path": "docs/api/gui/open-external/index.html",
-      "sha256": "60d5440d93b8defdb0049118cf2ce35c80122057d19c0510e92add1d85bf5e1d"
+      "sha256": "2c59371268545d64fbd2704f443fc63a1b4e2e58664c322bc7b062ff0e7c08d6"
     },
     {
       "path": "docs/api/gui/open-file-dialog-options/index.html",
-      "sha256": "4bf66c38524bef4ad41bd6a7fde71144c1ee98138b248b17fd9aa415f8ef1667"
+      "sha256": "332d7cdab2886e3379ef11e921285298d9e68f0fdf458557cc28540260a1523e"
     },
     {
       "path": "docs/api/gui/orientation/index.html",
-      "sha256": "e0fa3724cc144b3e13c479724b7d114381a143be136718644dfc6cf3a3e500ce"
+      "sha256": "9896bca043d0b76c9bc998d7ce08c2a12fd6cc4572c0bda8bf757bb25a55df3c"
     },
     {
       "path": "docs/api/gui/password-box/index.html",
-      "sha256": "bdfe4314f7d6c986cf729969946b5cd580246268652af7d3ca0e785da668f717"
+      "sha256": "bd8941b45b2982cb86df990aea1e295b9e1d1658bddb0ea25cfa27be1d4eff50"
     },
     {
       "path": "docs/api/gui/password-box-props/index.html",
-      "sha256": "fd4cc07c3a25c3a6510372a655f0b7c13c361c0fcbc967934eb28071a44cec96"
+      "sha256": "96e03d8f760d676f4b333a5f902940ab9235439fa21567eaab44c3ff4bd98eca"
+    },
+    {
+      "path": "docs/api/gui/path-icon/index.html",
+      "sha256": "ff2a9413ce07b43720fcfb6243042267ad6c2e2f862253ca3d7dcd8f50566a90"
+    },
+    {
+      "path": "docs/api/gui/path-icon-props/index.html",
+      "sha256": "3cf13cc0cf2b6c085b2c2577f726c0f93f11e29d654597763ed41c700f141b31"
     },
     {
       "path": "docs/api/gui/pointer-button/index.html",
-      "sha256": "56351fb06d1e4055bc9b02ac0db362fd28e3ad1d19ae58016f4200b4d9590f22"
+      "sha256": "722ba6770409fda801b9ea7f467dca6e2b7b5e16ebb29942ef108e29e82ddc04"
     },
     {
       "path": "docs/api/gui/pointer-event/index.html",
-      "sha256": "f61755a2a835fb89b3fb8639ab1dac6e5cee3ed222529d7e4134ece7056461ba"
+      "sha256": "faa6c5e3a80528b9d0cbddbe1f7b1aff418e18dd06531ef1b814d97625a72736"
     },
     {
       "path": "docs/api/gui/pointer-type/index.html",
-      "sha256": "2831b0d1013c4ec4851a5a8b77d4e7a3c37c62c0b0c3bd7406b2019e89da7ef9"
+      "sha256": "a31cd669bbd60952b1a92f4cb2474b52c293e9f23dd54d29cd87e4e918cfe3a8"
     },
     {
       "path": "docs/api/gui/print-file/index.html",
-      "sha256": "ab647874eb9c09680b6268b90206aa5b6d6793d34f5b30c3769ca0179bfce3bf"
+      "sha256": "723e06ee6a335ab0e90cd20b07acbbcbc63d914d49c532715da280943e47a77f"
     },
     {
       "path": "docs/api/gui/progress-bar/index.html",
-      "sha256": "55d40c25b02dad6f989fbdd486e8a4e415233e2aa009d9359650497e4a43fe09"
+      "sha256": "b5992d6f8b91cb102ea25cb75d8d6cc94fb9c7d9ea6f17ddad7eae52b963390d"
     },
     {
       "path": "docs/api/gui/progress-bar-props/index.html",
-      "sha256": "98c82bbf4a87ba2282013f411a7a91a48c5d763e75febdbdb1226640280c79dd"
+      "sha256": "4ef8e855e1b5c77a72f571cecf4ffdba85bbbe76fba76783eb6aafc15491a420"
     },
     {
       "path": "docs/api/gui/radio-button/index.html",
-      "sha256": "513d342114e84ae210b3a81d5989f32527efd62fb30ca22014225a6aa155ef7a"
+      "sha256": "80ae9da7df7d03cf1cd58035ceaf19069190a69977c21c0513b012c202d29f4f"
     },
     {
       "path": "docs/api/gui/radio-button-props/index.html",
-      "sha256": "26602c9366dd99716038fb9673f2ef7120548038124690edfa4f7690be61d400"
+      "sha256": "a3aab6e5d88c5a04529c4ce24aed61953e970d691b218228454a9e5e3e90d52d"
     },
     {
       "path": "docs/api/gui/read-clipboard-text/index.html",
-      "sha256": "66edaad810846fc9029369e58192bbb1ad16cc321006a20adf1d0362bbdc8dfc"
+      "sha256": "e9a8c874e09e9fa9c7d8e0d663d425f6b7552796abe6e9d14dda77691f337df5"
+    },
+    {
+      "path": "docs/api/gui/read-text-file/index.html",
+      "sha256": "da44aa7e0bf701271597b054afdcc3de7d183ad1fe4f8eb2fe5746e643b36949"
     },
     {
       "path": "docs/api/gui/render-drawing-to-image/index.html",
-      "sha256": "28dc1ea932fac86c103a6a4f89534a09c015111e61a87758a215a155b522ba59"
+      "sha256": "1ac8168c0fb5ba12eaf251175e66301fb435ed1e7d1a78856c68cb82db302e71"
     },
     {
       "path": "docs/api/gui/render-drawing-to-image-options/index.html",
-      "sha256": "e7c2603fc3391bf31b27c23acf2661f72f489ff596c33f72c63833845db819c8"
+      "sha256": "ac7ff780aa7037f2c485e2b6f14781cf267e0fafa161c50d98d1d403e878b3cd"
     },
     {
       "path": "docs/api/gui/render-drawing-to-png/index.html",
-      "sha256": "734dbdc8a6215fc4148fdf690b28ba1abad2c9268dfd775606d7c2c2ff8bb5ed"
+      "sha256": "c46dbda6b067bbfcbc2da9d23a6b2f67cf022e9aa6dd4150804f74f537d6ce42"
     },
     {
       "path": "docs/api/gui/rich-text-block/index.html",
-      "sha256": "30317e45462fb3022e553af4dc3c02ea5b8cf7b62f2c63b908b585c28f59afc7"
+      "sha256": "a29819bbd1476cfe1d6bd2c601c7b0c3b02822ae4ac26e9c7fc19d58a09ea772"
     },
     {
       "path": "docs/api/gui/rich-text-block-props/index.html",
-      "sha256": "01f6ea4f30e75fd42d9f4b42274ec7abeac0db39648f4a1769a7cdfc13f4925f"
+      "sha256": "ef7c0b4d99dfc86a95d937e8b08e4a66baafffa9e67808ad9044a48358e22e3d"
     },
     {
       "path": "docs/api/gui/rich-text-run/index.html",
-      "sha256": "4d439658d853b34bb7910166c3398d886a17d63dd2aad65f69688bdc86bd817c"
+      "sha256": "0991c749989c2e7430a40b79c3ed9b7f854d88486b903f351a1331ad2ed11f6f"
     },
     {
       "path": "docs/api/gui/sample-drawing-pixel/index.html",
-      "sha256": "c9f215cabef4fa61d23639888cc5d12cb44c36cd643befac4d6224725f4c3a4e"
+      "sha256": "1c4bf955d758ccc26087d86ee7eb476fe4bdf77a61c96023c975432a999d28d4"
     },
     {
       "path": "docs/api/gui/save-file-dialog-options/index.html",
-      "sha256": "5cc9b740d75dfbec6e40db0fcaeb2f4d961ca07de88e09de5fc090ce8420e76f"
+      "sha256": "2b226f8abfc701468f592137fe586770b1f6907e2bb4bca257371dd13caa2966"
     },
     {
       "path": "docs/api/gui/scroll-bar-visibility/index.html",
-      "sha256": "0d91d3ce0357e8507fe7477d8b89f8370fb0f1b8494c06362e453e48bfd131d9"
+      "sha256": "f2560be28b18c69bee5947a5b4f9e70661ff871c8b1d4a120153a5d0c1ad23f3"
+    },
+    {
+      "path": "docs/api/gui/scroll-event/index.html",
+      "sha256": "734c14b84c34b0458deb332897bf4af537839e602207f2ae14a7b229f460aefd"
     },
     {
       "path": "docs/api/gui/scroll-viewer/index.html",
-      "sha256": "d503b5e03908c98039d3e48ab1141149a29803f800d044a774db783290b3896f"
+      "sha256": "75d4ac49923d0bc413b51abba9ffa307c1cabb0414c98c3e7ccf73a770bb154d"
     },
     {
       "path": "docs/api/gui/scroll-viewer-props/index.html",
-      "sha256": "9451c1f596d63424b2e91d2dc858a7dbdace72f7458d9f20aaa83b07b2ca9fef"
+      "sha256": "813bdbeccab91b9557ef127f5651a4c87c9eef65eb33043554368f65732c690b"
     },
     {
       "path": "docs/api/gui/selection-mode/index.html",
-      "sha256": "13dd11399c4c517df7b73a0004bad7ef0c0c82ec4ea8e5424fccb65371e6c872"
+      "sha256": "5afb5935920279f1d3eeaa26c3b35cafc87e76640ef2cee898d79b959742feb4"
     },
     {
       "path": "docs/api/gui/separator/index.html",
-      "sha256": "126d4c47bfc9e5c9374b79aadac6778bdb890dc078e95bd07e0fd0ec046c36b9"
+      "sha256": "f5b754410f9aef8ecdf0fd8d6743e665537e13ac2b616f58d933a06e9c09eebb"
     },
     {
       "path": "docs/api/gui/separator-props/index.html",
-      "sha256": "84fde128fcc43672534c6f69949c1f530a7fb18de9b9041ffa97953821ac96e6"
+      "sha256": "dfd32dcbf7375ae2907a2a3b7dde4e949c5d54a29ebfe6899f9ff3c1747f77dd"
+    },
+    {
+      "path": "docs/api/gui/serial-task/index.html",
+      "sha256": "861f511fa1bc00a0b20292126a2eae620f5313602eaa1f137f01b1b81d407816"
+    },
+    {
+      "path": "docs/api/gui/show-dialog/index.html",
+      "sha256": "018d2d609e4d5f81b77143eb3989394dd245c12530b0121b3213d43f0ac00f86"
     },
     {
       "path": "docs/api/gui/show-folder-dialog/index.html",
-      "sha256": "834b6112143beb805ec863d7e1dc5f09e02f24a356b55ac6cafeec7896ae961a"
+      "sha256": "d4605f1dc508cbcc1fbe45ecdb23618ca36529e968830265ae2a102508f24ec7"
     },
     {
       "path": "docs/api/gui/show-item-in-folder/index.html",
-      "sha256": "4c8215fefec90e4307dec7965fab120a1aed8ac4ae781d8557400c55ecff20f5"
+      "sha256": "7e23649586251415f0edef86b25b8fdea5ce93adf34d4bf6e1cc4a887523a4fe"
     },
     {
       "path": "docs/api/gui/show-message-dialog/index.html",
-      "sha256": "8c7d63246d1e3d4cbeab69f9e838b1e8f0c8aa7678dca4ea7f684d68694d8e99"
+      "sha256": "db3ba0dc230f54c8fdabd7273b63389583d0a5e65beba654c209c9d913bd2fdd"
     },
     {
       "path": "docs/api/gui/show-notification/index.html",
-      "sha256": "cfc2bc3d8e721b4ed99601d29289b8f62f3d1e208c1c8e6d335080c51e33a905"
+      "sha256": "aeaa999c550acd85473da6a16afef96ac22286a0289f9357052a39213814242d"
     },
     {
       "path": "docs/api/gui/show-open-file-dialog/index.html",
-      "sha256": "e20662a7363a9c7db7172eca01c84d4608353581515fcbfc32995a9e90ba8037"
+      "sha256": "b0b83ee6ea41cfe1783e82986ad6ea5183bd35a2fb47dcdbb5e6e1dccb51fb5f"
     },
     {
       "path": "docs/api/gui/show-save-file-dialog/index.html",
-      "sha256": "9feb5cac5fbfe9b31d6890a758dc2fa558cb70e618a32db943bbc70dc40d7884"
+      "sha256": "e969ba9f00298a8d043c90cb09259d8a98071f9282223e1f555c64661a5a167e"
     },
     {
       "path": "docs/api/gui/signal-setter/index.html",
-      "sha256": "146842ca8bf82c0c6828748d57b8132117e5ae6826319725c8107b571b08a191"
+      "sha256": "f6c08e91e644096fb0b9d183d63c481d83fdf3ec874f926fbeed91f818779745"
     },
     {
       "path": "docs/api/gui/slider/index.html",
-      "sha256": "6090661be3bac0237bff5005689fbbd406b0963930054aa9a01bccc388dd76a0"
+      "sha256": "6604dc3518ddb9629db03acf376fc4f06c83051ea1a5a72917e9c47f6db28b15"
     },
     {
       "path": "docs/api/gui/slider-props/index.html",
-      "sha256": "b0d3b2f586fbcda7d62a91ed4b8b4037fbbe69bc72e4a04abd264fcac572c923"
+      "sha256": "acd45747fc4fac6c293912abfc47716d2074388106c328d0cfad2a31fc7366d6"
     },
     {
       "path": "docs/api/gui/source-info/index.html",
-      "sha256": "bc605f8b5725ab1fac631410717a55aaadc1930fdff82dcab6d4628dfbcc722b"
+      "sha256": "4b93980d85a985ec01aa4aee92bb33a35e1f11e2c8a450131a51e3ce128c8c71"
     },
     {
       "path": "docs/api/gui/stack-panel/index.html",
-      "sha256": "afd8c881b4bf7d73a363c53a1149b894e868161dba70f71dc3582aa58889bd3e"
+      "sha256": "c491341dd3bbc73cd5af3e086fae849f6dad02a7f55354fb07884d17d40d991e"
     },
     {
       "path": "docs/api/gui/stack-panel-handle/index.html",
-      "sha256": "903fbd31b328b53caf8ab05d04bce448d8bd1003764a564b8df03278cb7a40ce"
+      "sha256": "23d8558ea84b16c2b87e7a6f75ee26ab60cd797586b5d167d052ea075a8fb140"
     },
     {
       "path": "docs/api/gui/stack-panel-props/index.html",
-      "sha256": "0e8cd3ffeaa84bb78e13e452dfbdaa4b398423c1163340ccae757dfd099bfe63"
+      "sha256": "081a6da605ef1ef68201a9122146997a883752dc32b7fb85397e0b5b56b01cb1"
+    },
+    {
+      "path": "docs/api/gui/start-drawing-fill/index.html",
+      "sha256": "7b190efec5d91d2281d4de5db64b710519e4694ed41f33e4f2fec1b55f224c82"
+    },
+    {
+      "path": "docs/api/gui/start-drawing-image/index.html",
+      "sha256": "1a7405afe818f6bd38851ff7f2a3b4cb03429cda3faf93efaaeed5b78087f080"
     },
     {
       "path": "docs/api/gui/state-setter/index.html",
-      "sha256": "1bde585f4d82dbc72dc3da759e77298fe1daf993c6264e3a6ff2324fb74b9764"
+      "sha256": "734225f1340479295dd7e220eaad1633032d61980234c0b289b3ceb8e119b752"
     },
     {
       "path": "docs/api/gui/status-bar/index.html",
-      "sha256": "1cf250a829a34490b6009a7496ee8d66fe7e1d6d450d74177ac9e3db5c6f9f8b"
+      "sha256": "21b3db579eda5cb344acdddec902b37a0269da60daf196cd4c5dca5c413cf070"
     },
     {
       "path": "docs/api/gui/stretch/index.html",
-      "sha256": "6b60e4e7662fa35c19aafa55e25717d31e063f16e94d9df636b7bb3e437b09eb"
+      "sha256": "81329b9c641a585b94251f071fcb34103ecaf18da137edda3a8e4f8276dd1a8d"
     },
     {
       "path": "docs/api/gui/tab-control/index.html",
-      "sha256": "53a05eb90dd623702fa99d610b1167fb0502b0433a086f6a7d84df4f7e13824e"
+      "sha256": "21dbd7bec6e3c76cd429e5c282d6652a35883cbe30d7ac2762fdd511da3a75ba"
     },
     {
       "path": "docs/api/gui/tab-control-props/index.html",
-      "sha256": "f8277017fee017c4eeeee65c896333de4443877e11a8427bfd549ee9aec42f8c"
+      "sha256": "bc22a5e2b3635ca35051666689c19dc3ead2fc4d0202d94f087f39766ba22c54"
     },
     {
       "path": "docs/api/gui/tab-item/index.html",
-      "sha256": "23f03ea3c54e53ed8e936870e478d0cc054b9aeee22097b646ebfa2b5edd70d2"
+      "sha256": "0ec64e8a7478a32c3413ec7050b42a447d90fc24cd383b866becc56dcc10ecbc"
     },
     {
       "path": "docs/api/gui/tab-item-props/index.html",
-      "sha256": "704c37719553c5624798f3d20bd17b56876296757ab5a25e90c65403df717ed5"
+      "sha256": "f0435db82dde9e4502f9e3a6b98eb8f94b7b500b214a0098e11f45e45519660a"
     },
     {
       "path": "docs/api/gui/text-alignment/index.html",
-      "sha256": "78a342243042f25ce5eb24ec449854de3392e7535c539049d98704c5d07f3a4a"
+      "sha256": "2d0845a013ef2998b213d70bb45d6144d2b34d1625eca10041b86e06695858a1"
     },
     {
       "path": "docs/api/gui/text-block/index.html",
-      "sha256": "6bf39e1181d67687f8c504400cb0ac6b765a138a63706d00f9defe070ab6d205"
+      "sha256": "ed992f737db8ab4ffd783896922896fc95570b508ca747b3693ce2c82761747e"
     },
     {
       "path": "docs/api/gui/text-block-handle/index.html",
-      "sha256": "7b592c0cd27704c628d09ad23736aced7c1d04f0003ed6a1507c9e6bd715288f"
+      "sha256": "085218f389627afd0feb901d1b3ced1105253d9841eef87c504b50a0788eb93a"
     },
     {
       "path": "docs/api/gui/text-block-props/index.html",
-      "sha256": "63fc9a98aca46d8129d41af02b8fc784ecfe8c147fa0a661d3b758f6bd6abf51"
+      "sha256": "2f27cdb4f9ec356e3fcb9e820f94f1af6f7aff062c2b36a2b0e290240d1c8972"
     },
     {
       "path": "docs/api/gui/text-box/index.html",
-      "sha256": "129c8c6141a2e46aac90a82911191328cd2a109da6bc82e679c38fd97f969daf"
+      "sha256": "8338ef7eec46e19b31cfe2ef6b3f188a35bbc8bcc809f84a0461f44ff7b73649"
     },
     {
       "path": "docs/api/gui/text-box-handle/index.html",
-      "sha256": "2ada38b365a7bdebeec0aad96ccbb8fba463cba744fde40b6047d68d7b58a941"
+      "sha256": "cec4eabeefce8e5fd302b6c99ae9a1ae09bc2518908b79da3bfb3d9568ec92b7"
     },
     {
       "path": "docs/api/gui/text-box-props/index.html",
-      "sha256": "4f90b6aba42ae999abb75b569123e45286ab8862fd220141d532e54abd6e163a"
+      "sha256": "1bba753cedfddef73a45e820886316e082b279988fad08a2fd77365f7675dc8d"
+    },
+    {
+      "path": "docs/api/gui/text-field/index.html",
+      "sha256": "18674a3a6fcd42b52a37500e54f2e9a80047f23c4e7d715e0c23328d385d4640"
     },
     {
       "path": "docs/api/gui/textual-child/index.html",
-      "sha256": "b12a4330bd5bf7d5c376122854d21d7b1c39b9b6a3f0709d214ecff21f708f41"
+      "sha256": "1f45aa0d6579006e12bf42d24254d634feef291a2a99bddd3403932ef4d982cb"
     },
     {
       "path": "docs/api/gui/textual-child-array/index.html",
-      "sha256": "2aae0850443fea958cae5a31a8726c81e4d60b401b1b1b2bfe663ca1b0d0a89a"
+      "sha256": "36466994cc838eceeee6bfff86711e2ee08f22672e48c00dd260a26534b0440a"
     },
     {
       "path": "docs/api/gui/theme/index.html",
-      "sha256": "ed82ede3174681d07a009a6a71f1ee7ec77d51a8d94aeb3c3fe53dd02a9ca214"
+      "sha256": "9291ede80c196b1277bdf18921c0a5fd926d5f9a0918a7568496e1d87adad8bd"
     },
     {
       "path": "docs/api/gui/thickness/index.html",
-      "sha256": "e23810aa0bb087b715ff9fd158abdf681a1a1fb7e5b432611a2db9e23706a9dd"
+      "sha256": "c3930f40bd4b419e268bc3188b10f5879d765039d58b351e9af794dd28764a80"
     },
     {
       "path": "docs/api/gui/time-picker/index.html",
-      "sha256": "86ed72fc232bc3ecc6d114c383b02c40c1a9cdd3acece892f68547a67ce3042e"
+      "sha256": "61a9913a70f628bb8f12d96ae49a4c1c3a10975e14b8b1cbaadbf2989aa943a2"
     },
     {
       "path": "docs/api/gui/time-picker-props/index.html",
-      "sha256": "47ed2e1f94c5cf632c13f0b5f7629f9af0ee4d846f98f6b36e3995d2427e753f"
+      "sha256": "09ab1f0f67a6d08bdf411b6b2f9495f27e29629defd2f5ae7310196f4a761eae"
+    },
+    {
+      "path": "docs/api/gui/toggle-button/index.html",
+      "sha256": "0cac90424e1afe27ec558db848336b3f5ecff314eda3b16d1fc41e34bd114d35"
     },
     {
       "path": "docs/api/gui/toggle-switch/index.html",
-      "sha256": "9864db659bde2f8b3c21e39517c046a941b24a64878502cf60c2b0648e4a5940"
+      "sha256": "84b5fa346b67d4b2d7e22a0ee351a2a87fd8b3e5ba3b8ee0bce18312fb034f18"
     },
     {
       "path": "docs/api/gui/toggle-switch-props/index.html",
-      "sha256": "452c90d478161a1297a79ec425fe9356adbb161a63786c90915cd39bed8a7022"
+      "sha256": "d7857933b72de64ebef105d46f473b0591122ee4c6b8250323bd53300af7cade"
     },
     {
       "path": "docs/api/gui/tool-bar/index.html",
-      "sha256": "fac006655303e78dd8bfd150ec264eeafe12e79aaace5d5f96c72997eb0e60ed"
+      "sha256": "8f480c362cebe397c69961ad3d9e7522773cc2b3d1f9bf38b6af3f4d6952c2b9"
     },
     {
       "path": "docs/api/gui/tray-icon-options/index.html",
-      "sha256": "3ab9cf4c1960bb5b26b0b822f473d78d6977d52aa39499200767b20bfedf0559"
+      "sha256": "9971decdab1889fc27ba98f1d619e2d811fc95a8c5881b1bd546f2e4547d9882"
     },
     {
       "path": "docs/api/gui/tray-menu-item/index.html",
-      "sha256": "01db4631623620c8a6430e7194659ffaa42999d2adca9a116e0575ae34196b29"
+      "sha256": "85f03abb2896786be7266a2d4c678b3054a9f97fbfec7e24353a28ef128ea0c7"
     },
     {
       "path": "docs/api/gui/tree-props/index.html",
-      "sha256": "97fbe4f34447212fe98ade81977f0565a5ab406f673482cab8d88ef69623321a"
+      "sha256": "7665e107122c5a214c9a0103cd0a803031d9578a0b2fe50be7c987d85bbabe8a"
     },
     {
       "path": "docs/api/gui/tree-view/index.html",
-      "sha256": "990293f1946e00084b1f14f376bd625e59ea16dacc6060ba3bdca8e287706936"
+      "sha256": "5d07de7d2226fccc2ea8dd7fb86800190b943aeae7b8318ec5692bb8cd20b064"
     },
     {
       "path": "docs/api/gui/tree-view-item/index.html",
-      "sha256": "18f89b3d9dc307c4198a8fe9d8fb052e5404e0aaf7dab1119487a44242ec4c4f"
+      "sha256": "265d009d8ce214a178a097e36022c4215283e4f959067974465151d947fb0000"
     },
     {
       "path": "docs/api/gui/tree-view-item-props/index.html",
-      "sha256": "95ae4ee967bce0e424c086ea086ae14da61305f7c7dab88588df1dd38b7487ce"
+      "sha256": "3d8368b0d145fea54069c5af59fe9e7eb422570bdc980384813e3b411b0b6778"
     },
     {
       "path": "docs/api/gui/tree-view-props/index.html",
-      "sha256": "778707f0ed28a8e60dd5a8bf4daa050298bf298ddf6a315b81ba23d805d589c7"
+      "sha256": "4e4f54769b1e6e586886f44e367f1df525a9af7be01b2df6e55ee6e843a315af"
     },
     {
       "path": "docs/api/gui/use-callback/index.html",
-      "sha256": "4abe58d6db1bfc414b4936051293ad4faa3fa5ad27ea4fa2c5c894e65f351aae"
+      "sha256": "7c5caac3cc0e6aa5da266e99bfad8c0a5446efdb6812f6a3c40ce08f29369282"
     },
     {
       "path": "docs/api/gui/use-control-ref/index.html",
-      "sha256": "22955754ff987ce5bf81b6fff98882cf424fc1f786f7795a4d20ba1ee97d96cb"
+      "sha256": "ddb1efb49b5caea752ab00ffa5e2e2aa76be0bb7ae018372cc4a439b3c6568f8"
+    },
+    {
+      "path": "docs/api/gui/use-desktop-palette/index.html",
+      "sha256": "70840e74cd0deb89df1feb84249147bcbc18bbe690f8b8403b0b1f18be1b761c"
+    },
+    {
+      "path": "docs/api/gui/use-desktop-window/index.html",
+      "sha256": "3c39a4eec2b2835d9df7606f05b4d05d14671d96265767bfe2c9b55d69b6105e"
     },
     {
       "path": "docs/api/gui/use-effect/index.html",
-      "sha256": "0df21cd4b21d803c16356f719f80a8ae3e6e0bc887709e1ddb72deb08fd06dc5"
+      "sha256": "d2622ae28140582404cc8d91082e6c5b085e63ef25753816bd51af68f5b31203"
+    },
+    {
+      "path": "docs/api/gui/use-latest-task/index.html",
+      "sha256": "0ed0a2dd8b722b0b61444fd31bd0ee473269c62e83998510daf7d301680290ca"
     },
     {
       "path": "docs/api/gui/use-memo/index.html",
-      "sha256": "ea273e00211236603722378b19eb00af00645a7a0683121a5333ba7b0f686b04"
+      "sha256": "537cd78921381bc54e5b51b118c6768b6c7d8785157e71e0262b974313481f22"
     },
     {
       "path": "docs/api/gui/use-reducer/index.html",
-      "sha256": "3a89a4b8acf35faba10a3bb6d860de99d334d96c7ae6eee1ae8fcecbc23c8919"
+      "sha256": "46907d93936d7cf21967032f98b8c9b07715171b8162c9ce9f855587211ef330"
     },
     {
       "path": "docs/api/gui/use-ref/index.html",
-      "sha256": "460d08e5e8c43458fff6f67f24e3c42d286502bf57096f6c0cdf359d4516c04e"
+      "sha256": "42bee957be3b461b8f1eb49ce014dc3207300f635381158e4745517a566d8399"
+    },
+    {
+      "path": "docs/api/gui/use-serial-task/index.html",
+      "sha256": "cf97131f2529e22cc49b54d0f241a832447613f285db87886028fd85ea2148f5"
     },
     {
       "path": "docs/api/gui/use-state/index.html",
-      "sha256": "bfd078a087ed15adc089f85f3aa7f2930514756fb780d8469338d68ce26a0e84"
+      "sha256": "539f55a4b7476267cf767b32da92eac48591e1b4b51b8f9620c55765bcbbfafc"
+    },
+    {
+      "path": "docs/api/gui/use-text-draft/index.html",
+      "sha256": "c7493d0e115d19eb8277be16a97d8b33af2d0d9078bc55ffe23239ac24a8ad8b"
+    },
+    {
+      "path": "docs/api/gui/use-theme/index.html",
+      "sha256": "75c430a1e12d5b451962e84b55f02194fd1d5ee972987b00c9b41583be9d3ab8"
+    },
+    {
+      "path": "docs/api/gui/use-viewport-navigation/index.html",
+      "sha256": "acd9181b09f8ac790ae7cabc6110bce1ffb797d90a9edad0ef1c77b61e788764"
     },
     {
       "path": "docs/api/gui/vertical-alignment/index.html",
-      "sha256": "966555dda833a14cbc8eb6db8e6fe0b3447b140d0335b1a8115ba3fc3af9b7e2"
+      "sha256": "a5710bb008b894ed3499d281d3daf2bee97bde84becf6509ade53d0a19e2c359"
+    },
+    {
+      "path": "docs/api/gui/viewport-point/index.html",
+      "sha256": "978d840ae3bc5cd920b97a4b9add77e2aaf035120edb147103dfb59b78c0e856"
     },
     {
       "path": "docs/api/gui/virtual-data-grid-props/index.html",
-      "sha256": "f00cf2a252eeb3d8bdf473b316c25a461eab34d31b59cfd33524b31e03f85b85"
+      "sha256": "b9dd1ad7281cd365dd7e69d0e3a03b98b5d9386ef324236a2ce6becad2169b35"
     },
     {
       "path": "docs/api/gui/virtualizing-list/index.html",
-      "sha256": "87775b5eb2ad653bdb6a83dc523642b3a282fa5dc24e8fbac45b92242350c7a4"
+      "sha256": "036ae8681e070db94235b1c59c26e35db58284e969a774bd6c63129f7275e26d"
     },
     {
       "path": "docs/api/gui/virtualizing-list-props/index.html",
-      "sha256": "90b3c6896ff0509f1c8cbb6933281f8e5427d5ea16985971f5ffc9af37b50389"
+      "sha256": "1fc920c612f9b3f4919a150d5cbd8224b6df4bc458515edbed4ebfc301376850"
     },
     {
       "path": "docs/api/gui/virtual-list-props/index.html",
-      "sha256": "fd7bbb6b471612f3964dd67e18f2ffc19d66582d3743c04b57d180a8f95ec3de"
+      "sha256": "4365f9514e7d527f3309129099659234593ead73836dd1e14177b630acf49064"
+    },
+    {
+      "path": "docs/api/gui/wheel-event/index.html",
+      "sha256": "0e0b6a1febcb395a838f94da9886c16ec504b612afc7121726f8af88c37595d4"
     },
     {
       "path": "docs/api/gui/window/index.html",
-      "sha256": "a8a0fb3706d358d9b9a7d1166162343a2cced439174c8466319789dc13da5af4"
+      "sha256": "3f1474b2e1f3c78c8866e07951e9ad6676381bbc05d10e3e2f8a5d1642c216db"
     },
     {
       "path": "docs/api/gui/window-handle/index.html",
-      "sha256": "1bb4517a2bbbd7d7cec58da70a5ccbd9be3e1d176dfc9c2a79a67b7ab0321cb8"
+      "sha256": "339b4faf13e71bf3d88c74583d81f3688d4b42cfd86926a5b51aaba81ab36889"
     },
     {
       "path": "docs/api/gui/window-metrics-event/index.html",
-      "sha256": "c299951e47c5e19c386994f4b20aa3d57eecf8f38d94f73999a481e93dac678a"
+      "sha256": "5b55c394a28f25b77b5e92894087b6ef5dde17313a3785fad4efd3fc723d1e08"
     },
     {
       "path": "docs/api/gui/window-props/index.html",
-      "sha256": "3d65431fd651e6b2f163da3d4ffcdd303612247d14914c52a1b30663d607e80d"
+      "sha256": "5c9eb26f3a77b5e86987d9bd4434aea7f061eec18c1d527a1b651a334c66b936"
     },
     {
       "path": "docs/api/gui/window-state/index.html",
-      "sha256": "c81ee4238163c9cdf888951142d39a50004103b8823afe7bc75e1466022eabfa"
+      "sha256": "e7d221aebc4731385784b896962c6dbf70f7c1d814422a021e3d560302ff2a87"
     },
     {
       "path": "docs/api/gui/wrap-panel/index.html",
-      "sha256": "9f2e4d185340ffa33a2bcf20bc23e96e7692cdf5da66fe2d301b6f41eda6e536"
+      "sha256": "cb84baff08bfc91cb65e61376409665788ce4b12cd2ffe37f89c6040dfb2a16a"
     },
     {
       "path": "docs/api/gui/wrap-panel-props/index.html",
-      "sha256": "e623f9931d0f1baf5eb645e613c1b2e84077d7d8e8859a176ba0c077cbb7ed89"
+      "sha256": "b10ec8343985fc8091e42c49fe6ae28da7cab05a22920cf006d74ddaef9ec83c"
     },
     {
       "path": "docs/api/gui/write-clipboard-text/index.html",
-      "sha256": "13f93c3265787aaaab78e40bb4f14515ef05a4d379672507734fba826c35eba7"
+      "sha256": "984c9f2307bf6aadc7f61c718aa8e91b05888dc8d4449ff4056cf12b2b37cf03"
     },
     {
-      "path": "css/site-51e3e347.css",
-      "sha256": "13c46f9982a805caab73f8f4e48dcd14f86cf0792edc05b0edaa416f5317ebcb"
+      "path": "docs/api/gui/write-text-file-atomic/index.html",
+      "sha256": "4866b42efb433ec89ea0594dcc8e89e3ff26ea7f7c3dad19633d718b88f95713"
+    },
+    {
+      "path": "css/site-a0c31aa8.css",
+      "sha256": "eb3ee571a1e90715839f5dcb65286124a85d6b6de56d953dfd9ccdfb0abe6551"
     },
     {
       "path": "setup.sh",
@@ -995,39 +1179,39 @@
     },
     {
       "path": "docs/api/search-index.json",
-      "sha256": "c75a1f7e5c7325798ea5c46372980ec0eaa2c2c8bdb1363a624eeb768af6446a"
+      "sha256": "7d24fb2a81c1d71f56b11bc8fbb5772e6de16d43fb13d2bc2688c19541231013"
     },
     {
-      "path": "assets/browser/chunks/chunk-6JYMALBA.js",
-      "sha256": "1f53393f6b8e27edbcc73b563ccf6bc2cd887b95a96969097a39bdb71e6ccb35"
+      "path": "assets/browser/chunks/chunk-GAKKQOJS.js",
+      "sha256": "aead294daac624a1052bd722cd2b2bc17f4361a79b0895f9caceb3684d9fe4d9"
     },
     {
       "path": "assets/browser/chunks/chunk-RYKCZ5D5.js",
       "sha256": "bd13d00aee414db37ce3729eb66dc1233a1af9398e3738227b028698585bee68"
     },
     {
-      "path": "assets/browser/chunks/playground-GLF2DWHZ.js",
-      "sha256": "8030c0c5aa00563f32d3c03eb703a032f55129817ead6da35c4e2268d6d60891"
+      "path": "assets/browser/chunks/codemirror-editor-A2J4J6FX.js",
+      "sha256": "d5c2586300f4e38eebdcb84e18725e1462d8e51ac940eda1816d90273db3d98b"
     },
     {
-      "path": "assets/browser/conformance-entry-MSZ7M4YB.js",
-      "sha256": "c5214b0e195d9e3ffdd4ea739bacae818e6423daaea67de24ac24f8681724446"
+      "path": "assets/browser/conformance-entry-VQ7VC42J.js",
+      "sha256": "3ee69daa3acbd9a04d7121335644579ab4d68d67ef70c603ad10ab0e781db8d3"
     },
     {
-      "path": "assets/browser/docs-entry-FJHQUZ2E.js",
-      "sha256": "f7a137fcc8f91c0821de5e298dea9633a6d8fef8fc593bf14d297542f11cfa9f"
+      "path": "assets/browser/docs-entry-PJ6RJOIV.js",
+      "sha256": "9c6f90bf1149bdc1def534db63ca686f95b96bee038580b1670860b2bc449fe1"
     },
     {
-      "path": "assets/browser/performance-entry-5MANMIKM.js",
-      "sha256": "c872cf2eda8a0f031dfedf9986433d1468dac3f7e7f765eed6aa85a72a06fb41"
+      "path": "assets/browser/performance-entry-DYYJ3XJL.js",
+      "sha256": "749b45069cd29087849b8db8cb8bdbbf3a9f12e01417538eb18d3b8a02346958"
     },
     {
       "path": "assets/browser/site-entry-CRD5WPTW.css",
       "sha256": "36d0ab95ca02e40a4196f45209b7646dff66172eee4a89158434ca18ba8c4fd9"
     },
     {
-      "path": "assets/browser/site-entry-JFHZ6LEJ.js",
-      "sha256": "7a862b66dc5f096df5d4e1d27438950758b91ec89577982ce2c2bc4b176c16f7"
+      "path": "assets/browser/site-entry-VMSZFRDE.js",
+      "sha256": "0172e33eb6a97ab0f666001736b4b736059f781bc7ec525feada5edf7352fddd"
     }
   ]
 }

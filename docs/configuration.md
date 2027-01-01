@@ -59,7 +59,18 @@ when invoking one build stage directly.
 | `SHARPTS_WWW_PUBLIC_ROOT` | Generated-site root read by the snapshot updater. |
 | `SHARPTS_WWW_E2E_PORT` | Port reserved for Playwright's compiled test host. |
 
-`sharpts-source.env` is not runtime configuration. It is the reviewed, immutable
-SharpTS commit used by local builds, CI, and feature-claim validation.
-Production Docker builds instead resolve SharpTS `main` and record the fetched
-commit in `/app/sharpts-source.env` for provenance.
+## SharpTS source pin
+
+Local builds, CI and production Docker builds all read `sharpts-source.env`.
+The file requires exactly one assignment for each of these keys. Blank lines
+and full-line comments beginning with `#` are allowed.
+
+| Key | Value |
+| --- | --- |
+| `SHARPTS_SOURCE_REVISION` | The lowercase 40-character commit SHA checked out in `lib/SharpTS`. |
+| `SHARPTS_RELEASE_VERSION` | The version of the matching release tag without its `v` prefix. Leave the value empty for an unreleased commit. |
+
+Run `npm run verify:source` to check the submodule, its tags and the working
+tree against this pin. Docker fetches the exact commit for both the API
+reference and compiler build, then includes `/app/sharpts-source.env` in the
+runtime image for provenance.
