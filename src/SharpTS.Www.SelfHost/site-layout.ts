@@ -8,6 +8,7 @@ import { routePath } from './site-paths';
 function languageSelector(locale: Locale, page: PageKind): string {
     const languageBundle = 'common.languageSelector';
     const label = escapeHtml(t(locale, languageBundle, 'ChangeLanguage'));
+    const currentLanguage = escapeHtml(locale.culture.displayName);
     const items = cultures.map(culture => {
         const active = culture.code === locale.culture.code;
         const check = active
@@ -17,9 +18,9 @@ function languageSelector(locale: Locale, page: PageKind): string {
     }).join('\n');
 
     return `<details class="lang-selector">
-  <summary class="lang-selector__button" title="${label}" aria-label="${label}">
+  <summary class="lang-selector__button" title="${label}" aria-label="${currentLanguage} — ${label}">
     <svg class="lang-selector__globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-    <span class="lang-selector__current">${escapeHtml(locale.culture.displayName)}</span>
+    <span class="lang-selector__current">${currentLanguage}</span>
     <svg class="lang-selector__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
   </summary>
   <ul class="lang-selector__menu" role="listbox" aria-label="${label}">${items}</ul>
