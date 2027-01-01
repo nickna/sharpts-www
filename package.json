@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "test": "npm run verify:browser",
@@ -18,6 +18,7 @@
     "build:browser": "node scripts/build-browser.mjs",
     "build:self-host": "node scripts/build-self-host.mjs",
     "check:browser-budget": "node scripts/check-browser-budget.mjs",
+    "test:build": "node --test scripts/browser-budget.test.mjs scripts/precompress.test.mjs",
     "test:browser": "vitest run",
     "test:browser-bundle": "node scripts/test-browser-bundle.mjs",
     "test:e2e": "playwright test",
@@ -28,7 +29,7 @@
     "test:isolation": "pwsh -File scripts/test-self-host-container.ps1",
     "snapshot:update": "node scripts/update-site-snapshot.mjs --accept",
     "typecheck:browser": "tsc --noEmit -p src/SharpTS.Www.SelfHost/browser/tsconfig.json",
-    "verify:browser": "npm run generate:api && npm run typecheck:browser && npm run test:browser && npm run build:browser && npm run check:browser-budget && npm run test:browser-bundle",
+    "verify:browser": "npm run generate:api && npm run test:api-docs && npm run test:build && npm run typecheck:browser && npm run test:browser && npm run build:browser && npm run check:browser-budget",
     "verify": "npm run verify:source && npm run check:secrets && npm run test:benchmark-refresh && npm run check:i18n && npm run check && npm run verify:browser"
   },
   "dependencies": {
@@ -51,6 +52,6 @@
     "esbuild": "0.28.2",
     "jsdom": "30.0.1",
     "typescript": "7.0.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }

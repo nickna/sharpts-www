@@ -158,14 +158,15 @@ summary.conformance__row:hover,
 }
 
 @media (max-width: 768px) {
-    .page-conformance .nav__hamburger,
-    .page-conformance .nav__link:not([aria-current="page"]),
-    .page-conformance .nav__link--github {
+    .page-conformance .nav:not(.nav--enhanced) .nav__hamburger,
+    .page-conformance .nav:not(.nav--enhanced) .nav__link:not([aria-current="page"]) {
         display: none;
     }
 
-    .page-conformance .nav__links {
+    .page-conformance .nav:not(.nav--enhanced) .nav__links {
         position: static;
+        overflow: visible;
+        visibility: visible;
         flex-direction: row;
         width: auto;
         padding: 0;
@@ -176,7 +177,7 @@ summary.conformance__row:hover,
         transform: none;
     }
 
-    .page-conformance .nav__link[aria-current="page"] {
+    .page-conformance .nav:not(.nav--enhanced) .nav__link[aria-current="page"] {
         display: block;
         width: auto;
         padding: 0.5rem;

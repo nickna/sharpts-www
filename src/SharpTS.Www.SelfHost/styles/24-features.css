@@ -1,39 +1,59 @@
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    max-width: 1100px;
-    margin: 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    counter-reset: capability;
+    border-top: 1px solid var(--border-default);
 }
 
 .feature-card {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 2rem;
+    counter-increment: capability;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.6rem 1.25rem;
+    min-height: 230px;
+    padding: 2.25rem 3.5rem 2.25rem 0;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.feature-card::after {
+    content: '0' counter(capability);
+    position: absolute;
+    top: 1.15rem;
+    right: 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--text-tertiary);
+}
+
+.feature-card:hover {
+    background: #f3f0e8;
 }
 
 .feature-card__icon {
-    width: 52px;
-    height: 52px;
+    grid-row: 1 / 3;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: var(--border-radius-lg);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    justify-content: flex-start;
     transition: all var(--transition-default);
 }
 
+.feature-card__icon svg {
+    width: 30px;
+    height: 30px;
+}
+
 .feature-card:hover .feature-card__icon {
-    background: rgba(255, 255, 255, 0.08);
-    transform: scale(1.05);
+    transform: translateX(4px);
 }
 
 .feature-card__title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 1.2rem;
+    font-weight: 720;
+    letter-spacing: -0.025em;
 }
 
 .feature-card__desc {
@@ -50,19 +70,24 @@
     color: var(--accent-neon);
 }
 
-@media (max-width: 768px) {
-    .features-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
+@media (width > 768px) {
+    .feature-card:nth-child(odd) {
+        padding-right: 3rem;
+        border-right: 1px solid var(--border-default);
     }
 
-    .feature-card {
-        padding: 1.5rem;
+    .feature-card:nth-child(even) {
+        padding-left: 3rem;
     }
 }
 
-@media (min-width: 769px) and (max-width: 1024px) {
+@media (max-width: 768px) {
     .features-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card {
+        min-height: auto;
+        padding: 1.75rem 2.25rem 1.75rem 0;
     }
 }

@@ -11,12 +11,23 @@ for the language itself.
 server.ts + supervisor.ts ── SharpTS AOT compiler ──> HTTP server DLL
 worker.ts                  ── SharpTS AOT compiler ──> worker executable
 site modules + JSON        ── SharpTS interpreter ──> localized HTML/CSS
-browser/site.ts            ── TypeScript + esbuild ──> split browser JS/CSS
+browser/site-entry.ts            ── TypeScript + esbuild ──> split browser JS/CSS
 ```
 
 The build assembles those outputs under `artifacts/self-host`. Development and
 production both run that same bundle: .NET Aspire provides local orchestration,
 while `Dockerfile.selfhost` creates the Linux production image.
+
+The Node build scripts and SharpTS generator share the parser in
+`src/SharpTS.Www.SelfHost/sharp-ts-source.ts`. It validates the
+[source pin](configuration.md#sharpts-source-pin) used for API extraction,
+compiler builds, documentation and conformance. Published benchmark evidence
+may come from the pinned commit or a verified ancestor and retains its own
+run revision.
+
+Page renderers share the HTML head, navigation, assets and metadata in
+`site-layout.ts`. Editorial and API pages also use `docs-layout.ts` for the
+documentation shell. Each page family owns its body and component styles.
 
 ## Runtime components
 
@@ -28,8 +39,13 @@ health endpoints, structured request logs, and graceful draining.
 
 `config.ts` validates every limit before the listener starts. Forwarded client
 identity is accepted only from an explicit trusted peer or an opted-in private
-platform proxy. Static assets use ETags; fingerprinted browser assets use
-immutable caching and deterministic precompressed Brotli/gzip siblings.
+platform proxy.
+
+Both builds run `scripts/precompress.mjs` on the completed public directory.
+The host negotiates Brotli, gzip and identity by weight, sends a separate
+ETag per representation and varies cache entries by `Accept-Encoding`. Only
+the stylesheet and fingerprinted browser files listed by the site manifest
+are immutable. HTML, JSON and stable script URLs require revalidation.
 
 ### Supervisor
 
@@ -75,15 +91,15 @@ runtime types. The browser and supervisor validate JSON again before use.
 
 The generator is separated into path/configuration, localization, safe HTML,
 filesystem, validation/build, and page-markup modules. Each of the five culture
-directories contains `common.json`, `home.json`, and `conformance.json`.
+directories contains `common.json`, `home.json`, `conformance.json` and `performance.json`.
 English defines the recursive dotted-key shape; every leaf
 must be a string, and French, Spanish, German, and Simplified Chinese must have
 identical keys and named-placeholder sets. Catalogs are read with
 `readFileSync`/`JSON.parse` at build time and are not shipped to the browser.
 It emits direct path-based routes rather than selecting culture at request time.
 CSS sources are concatenated deterministically. The browser manifest identifies
-fingerprinted entry/chunk files; the small site controller loads the playground
-and CodeMirror chunk only when needed. Dependencies and fonts are bundled
+fingerprinted entries and chunks. The playground works with a textarea
+while CodeMirror loads independently. Dependencies and fonts are bundled
 locally so the production Content Security Policy needs no CDN.
 
 Templates use strict named interpolation (`{count}`, `{duration}`, `{stage}`),
@@ -96,9 +112,13 @@ output, execution surface, and the human-reviewed feature matrix revision. The
 build runs worker-compatible examples through both isolated modes and verifies
 full-CLI interop by interpretation and compiled IL execution.
 
-Generated output is verified against structural checks and SHA-256 snapshots;
-browser budgets separately cover initial and total raw/Brotli payloads.
-It is disposable and should never be edited under `artifacts/`.
+Run `npm run verify` after installing dependencies to check sources, API
+extraction, browser behavior and budgets without a compiled site. The
+budget checker follows esbuild's static imports for each entry. A separate
+homepage startup measurement includes the editor and its dependencies.
+After the self-host build, `test:generated` verifies structure and SHA-256
+snapshots and `test:browser-bundle` loads the published HTML and scripts
+from that build.
 
 ## Development topology
 

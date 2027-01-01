@@ -3,13 +3,15 @@ name: Self-host container
 on:
   workflow_dispatch:
   pull_request:
-    paths:
+    paths: &site-inputs
       - ".dockerignore"
       - ".gitattributes"
-      - "biome.json"
       - ".github/workflows/self-host-container.yml"
+      - ".gitmodules"
+      - "Directory.Build.props"
       - "Dockerfile.selfhost"
       - "benchmarks/**"
+      - "biome.json"
       - "lib/SharpTS"
       - "package.json"
       - "package-lock.json"
@@ -17,26 +19,9 @@ on:
       - "railway.json"
       - "sharpts-source.env"
       - "setup.sh"
-      - "setup.ps1"
       - "**/*.ps1"
-      - "scripts/build-browser.mjs"
-      - "scripts/build-self-host.mjs"
-      - "scripts/check-browser-budget.mjs"
-      - "scripts/scan-secrets.mjs"
-      - "scripts/build-self-host.ps1"
-      - "scripts/build-self-host.sh"
-      - "scripts/run.ps1"
-      - "scripts/run.sh"
-      - "scripts/test-apphost-manifest.ps1"
-      - "scripts/test-browser-bundle.mjs"
-      - "scripts/test-generated-site.ps1"
-      - "scripts/test-self-host-container.ps1"
-      - "scripts/test-setup.sh"
-      - "scripts/test-setup.ps1"
-      - "src/SharpTS.Www.AppHost/**"
-      - "src/SharpTS.Www.SelfHost/**"
-      - "src/SharpTS.Www.Shared/**"
-      - "src/SharpTS.Www.Worker/**"
+      - "scripts/**"
+      - "src/**"
       - "tests/**"
       - "tools/api-docs/**"
       - "tsconfig.json"
@@ -44,44 +29,7 @@ on:
   push:
     branches:
       - main
-    paths:
-      - ".dockerignore"
-      - ".gitattributes"
-      - "biome.json"
-      - ".github/workflows/self-host-container.yml"
-      - "Dockerfile.selfhost"
-      - "benchmarks/**"
-      - "lib/SharpTS"
-      - "package.json"
-      - "package-lock.json"
-      - "playwright.config.ts"
-      - "railway.json"
-      - "sharpts-source.env"
-      - "setup.sh"
-      - "setup.ps1"
-      - "**/*.ps1"
-      - "scripts/build-browser.mjs"
-      - "scripts/build-self-host.mjs"
-      - "scripts/check-browser-budget.mjs"
-      - "scripts/scan-secrets.mjs"
-      - "scripts/build-self-host.ps1"
-      - "scripts/build-self-host.sh"
-      - "scripts/run.ps1"
-      - "scripts/run.sh"
-      - "scripts/test-apphost-manifest.ps1"
-      - "scripts/test-browser-bundle.mjs"
-      - "scripts/test-generated-site.ps1"
-      - "scripts/test-self-host-container.ps1"
-      - "scripts/test-setup.sh"
-      - "scripts/test-setup.ps1"
-      - "src/SharpTS.Www.AppHost/**"
-      - "src/SharpTS.Www.SelfHost/**"
-      - "src/SharpTS.Www.Shared/**"
-      - "src/SharpTS.Www.Worker/**"
-      - "tests/**"
-      - "tools/api-docs/**"
-      - "tsconfig.json"
-      - "vitest.config.ts"
+    paths: *site-inputs
 
 permissions:
   contents: read
@@ -114,8 +62,10 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Verify immutable SharpTS input
-        run: npm run verify:source
+      - name: Verify a clean checkout before building the self-host bundle
+        run: |
+          npm ci
+          npm run verify
 
       - name: Build the local Aspire topology
         shell: bash
@@ -126,6 +76,9 @@ jobs:
         run: |
           bash ./scripts/build-self-host.sh Debug
           dotnet build src/SharpTS.Www.AppHost/SharpTS.Www.AppHost.csproj -c Debug
+
+      - name: Exercise the published homepage and its browser assets
+        run: npm run test:browser-bundle
 
       - name: Verify generated localized pages and CSS
         shell: pwsh
@@ -142,9 +95,6 @@ jobs:
       - name: Verify Aspire proxy and origin wiring
         shell: pwsh
         run: ./scripts/test-apphost-manifest.ps1
-
-      - name: Verify source, secrets, formatting, types, tests, and browser budgets
-        run: npm run verify
 
       - name: Install browser test runtime
         run: npx playwright install --with-deps --only-shell chromium

@@ -1,20 +1,18 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { normalizeNewlines } from './site-html';
+import { loadSharpTsSource } from './sharp-ts-source';
 
 export type ConformanceMode = 'interpreted' | 'compiled';
 export type ConformanceSuite = 'Test262' | 'TypeScript';
 
-export interface ResultCounts {
-    Pass: number;
-    Fail: number;
-    RuntimeError: number;
-    ParseError: number;
-    TypeCheckError: number;
-    Timeout: number;
-    HarnessError: number;
-    Skipped: number;
-}
+export const conformanceBuckets = [
+    'Pass', 'Fail', 'ParseError', 'TypeCheckError', 'RuntimeError', 'Timeout', 'HarnessError', 'Skipped'
+] as const;
+
+type ResultBucket = (typeof conformanceBuckets)[number];
+export type ResultCounts = Record<ResultBucket, number>;
+export const typeScriptBuckets = conformanceBuckets.filter(bucket => bucket !== 'RuntimeError' && bucket !== 'Timeout');
 
 export interface ConformanceNode {
     name: string;
@@ -38,7 +36,7 @@ export interface ConformanceData {
 
 interface BaselineEntry {
     testPath: string;
-    bucket: string;
+    bucket: ResultBucket;
 }
 
 export interface ParsedBaseline {
@@ -58,14 +56,6 @@ interface NodeIdentity {
 const formatVersion = 1;
 function fail(message: string): never {
     throw new Error('Conformance aggregation failed: ' + message);
-}
-
-function isAllowedBucket(suite: ConformanceSuite, bucket: string): boolean {
-    if (bucket === 'Pass' || bucket === 'Fail' || bucket === 'ParseError' ||
-        bucket === 'TypeCheckError' || bucket === 'HarnessError' || bucket === 'Skipped')
-        return true;
-    return suite === 'Test262' &&
-        (bucket === 'RuntimeError' || bucket === 'Timeout');
 }
 
 function emptyCounts(): ResultCounts {
@@ -94,6 +84,7 @@ export function parseBaselineText(text: string, expectedSuite: ConformanceSuite,
     if (headerMatch[2] !== expectedSuite)
         fail(description + ' declares suite ' + headerMatch[2] + ', expected ' + expectedSuite);
 
+    const buckets: readonly string[] = expectedSuite === 'Test262' ? conformanceBuckets : typeScriptBuckets;
     const entries: BaselineEntry[] = [];
     const seen: { [testPath: string]: boolean } = {};
     for (let index = 1; index < lines.length; index++) {
@@ -110,11 +101,11 @@ export function parseBaselineText(text: string, expectedSuite: ConformanceSuite,
             fail(description + ' contains duplicate path ' + testPath);
         seen[testPath] = true;
         const bucket = match[2].split(':')[0];
-        if (!isAllowedBucket(expectedSuite, bucket))
+        if (buckets.indexOf(bucket) < 0)
             fail(description + ' contains unknown bucket ' + match[2] + ' on line ' + (index + 1));
         if (expectedSuite === 'TypeScript' && bucket === 'Skipped' && match[2].indexOf(':') < 0)
             fail(description + ' contains Skipped without a reason on line ' + (index + 1));
-        entries.push({ testPath, bucket });
+        entries.push({ testPath, bucket: bucket as ResultBucket });
     }
     if (entries.length === 0)
         fail(description + ' contains no results');
@@ -187,40 +178,18 @@ function ensureNode(nodes: { [name: string]: MutableNode }, identity: NodeIdenti
 }
 
 function addEntry(rootMap: { [name: string]: MutableNode }, pathParts: NodeIdentity[],
-    mode: ConformanceMode, bucket: string): void {
+    mode: ConformanceMode, bucket: ResultBucket): void {
     let level = rootMap;
     for (const identity of pathParts) {
         const node = ensureNode(level, identity);
-        if (mode === 'interpreted') {
-            let counts = node.interpreted;
-            if (!counts) {
-                counts = emptyCounts();
-                node.interpreted = counts;
-            }
-            incrementCount(counts as ResultCounts, bucket);
+        let counts = node[mode];
+        if (!counts) {
+            counts = emptyCounts();
+            node[mode] = counts;
         }
-        else {
-            let counts = node.compiled;
-            if (!counts) {
-                counts = emptyCounts();
-                node.compiled = counts;
-            }
-            incrementCount(counts as ResultCounts, bucket);
-        }
+        counts[bucket] = counts[bucket] + 1;
         level = node.childMap;
     }
-}
-
-function incrementCount(counts: ResultCounts, bucket: string): void {
-    if (bucket === 'Pass') counts.Pass++;
-    else if (bucket === 'Fail') counts.Fail++;
-    else if (bucket === 'RuntimeError') counts.RuntimeError++;
-    else if (bucket === 'ParseError') counts.ParseError++;
-    else if (bucket === 'TypeCheckError') counts.TypeCheckError++;
-    else if (bucket === 'Timeout') counts.Timeout++;
-    else if (bucket === 'HarnessError') counts.HarnessError++;
-    else if (bucket === 'Skipped') counts.Skipped++;
-    else fail('cannot aggregate unknown bucket ' + bucket);
 }
 
 function finishNodes(map: { [name: string]: MutableNode }): ConformanceNode[] {
@@ -248,19 +217,7 @@ function samePaths(left: ParsedBaseline, right: ParsedBaseline): boolean {
     return true;
 }
 
-function readSourceRevision(repoRoot: string): string {
-    const sourcePath = path.join(repoRoot, 'sharpts-source.env');
-    const lines = normalizeNewlines(String(fs.readFileSync(sourcePath, 'utf8'))).split('\n');
-    for (const line of lines) {
-        if (line.startsWith('SHARPTS_SOURCE_REVISION=')) {
-            const revision = line.slice('SHARPTS_SOURCE_REVISION='.length);
-            if (/^[0-9a-f]{40}$/.test(revision)) return revision;
-        }
-    }
-    return fail('sharpts-source.env has no valid SHARPTS_SOURCE_REVISION');
-}
-
-export function loadConformanceData(repoRoot: string): ConformanceData {
+export function loadConformanceData(repoRoot: string, source = loadSharpTsSource(repoRoot)): ConformanceData {
     const test262Root = path.join(repoRoot, 'lib', 'SharpTS', 'tests', 'conformance', 'SharpTS.Test262', 'baselines');
     const typeScriptRoot = path.join(repoRoot, 'lib', 'SharpTS', 'tests', 'conformance',
         'SharpTS.TypeScriptConformance', 'baselines');
@@ -286,7 +243,7 @@ export function loadConformanceData(repoRoot: string): ConformanceData {
     return {
         formatVersion,
         provenance: {
-            sharpTsRevision: readSourceRevision(repoRoot),
+            sharpTsRevision: source.revision,
             test262Revision: interpreted.corpusRevision,
             typeScriptRevision: typeScript.corpusRevision
         },
@@ -294,9 +251,22 @@ export function loadConformanceData(repoRoot: string): ConformanceData {
     };
 }
 
+export function sumConformanceCounts(nodes: ConformanceNode[], mode: ConformanceMode): ResultCounts | null {
+    const total = emptyCounts();
+    let available = false;
+    for (const node of nodes) {
+        const counts = node[mode];
+        if (!counts) continue;
+        available = true;
+        for (const bucket of conformanceBuckets) total[bucket] = total[bucket] + counts[bucket];
+    }
+    return available ? total : null;
+}
+
 export function totalResults(counts: ResultCounts): number {
-    return counts.Pass + counts.Fail + counts.RuntimeError + counts.ParseError +
-        counts.TypeCheckError + counts.Timeout + counts.HarnessError + counts.Skipped;
+    let total = 0;
+    for (const bucket of conformanceBuckets) total += counts[bucket];
+    return total;
 }
 
 export function eligibleResults(counts: ResultCounts): number {
