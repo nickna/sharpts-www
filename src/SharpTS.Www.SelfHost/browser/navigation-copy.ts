@@ -1,40 +1,50 @@
 const copiedClass = 'copied';
 
-function closeNavigation(nav: HTMLElement, links: HTMLElement, toggle: HTMLButtonElement): void {
-    nav.classList.remove('nav--menu-open');
-    links.classList.remove('nav__links--open');
-    toggle.classList.remove('nav__hamburger--open');
-    toggle.setAttribute('aria-expanded', 'false');
-}
-
 export function initializeNavigation(doc: Document, win: Window): void {
     const nav = doc.querySelector<HTMLElement>('[data-nav]');
     const links = doc.querySelector<HTMLElement>('[data-nav-links]');
     const toggle = doc.querySelector<HTMLButtonElement>('[data-nav-toggle]');
     if (!nav || !links || !toggle) return;
 
+    nav.classList.add('nav--enhanced');
+    const language = links.querySelector<HTMLDetailsElement>('details.lang-selector');
+    const setOpen = (open: boolean): void => {
+        nav.classList.toggle('nav--menu-open', open);
+        links.classList.toggle('nav__links--open', open);
+        toggle.classList.toggle('nav__hamburger--open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) links.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
+        else if (language) language.open = false;
+    };
     const updateScrollState = (): void => {
         nav.classList.toggle('nav--scrolled', win.scrollY > 20);
     };
     win.addEventListener('scroll', updateScrollState, { passive: true });
     updateScrollState();
     toggle.addEventListener('click', () => {
-        const open = toggle.getAttribute('aria-expanded') !== 'true';
-        nav.classList.toggle('nav--menu-open', open);
-        links.classList.toggle('nav__links--open', open);
-        toggle.classList.toggle('nav__hamburger--open', open);
-        toggle.setAttribute('aria-expanded', String(open));
+        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
     });
     links.addEventListener('click', event => {
-        if ((event.target as Element | null)?.closest('a')) closeNavigation(nav, links, toggle);
+        if ((event.target as Element | null)?.closest('a')) setOpen(false);
     });
+    const dismiss = (event: Event): void => {
+        const target = event.target as Node;
+        if (language?.open && !language.contains(target)) language.open = false;
+        if (!nav.contains(target) && toggle.getAttribute('aria-expanded') === 'true') setOpen(false);
+    };
+    doc.addEventListener('click', dismiss);
+    doc.addEventListener('focusin', dismiss);
     doc.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
-        closeNavigation(nav, links, toggle);
-        doc.querySelectorAll<HTMLDetailsElement>('details.lang-selector[open]')
-            .forEach(selector => {
-                selector.removeAttribute('open');
-            });
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        if (language?.open) {
+            event.preventDefault();
+            language.open = false;
+            language.querySelector('summary')?.focus();
+        } else if (toggle.getAttribute('aria-expanded') === 'true') {
+            event.preventDefault();
+            setOpen(false);
+            toggle.focus();
+        }
     });
     const logo = nav.querySelector<HTMLAnchorElement>('.nav__logo');
     logo?.addEventListener('click', event => {
@@ -42,7 +52,7 @@ export function initializeNavigation(doc: Document, win: Window): void {
         if (destination.pathname !== win.location.pathname || destination.hash) return;
         event.preventDefault();
         win.scrollTo({ top: 0, behavior: 'smooth' });
-        closeNavigation(nav, links, toggle);
+        setOpen(false);
     });
 }
 

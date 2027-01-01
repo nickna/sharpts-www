@@ -1,3 +1,4 @@
+import type { SharpTsSourceIdentity } from './sharp-ts-source';
 import * as fs from 'fs';
 import * as path from 'path';
 import { loadSitePaths } from './site-config';
@@ -11,7 +12,7 @@ import {
     siteOrigin
 } from './site-model';
 import type { BrowserAssets, GeneratedRoute, Locale, PageKind } from './site-model';
-import { docsOutputPath, docsRoutePath, outputPath, routePath } from './site-paths';
+import { apiOutputPath, apiSearchOutputPath, docsOutputPath, docsRoutePath, outputPath, routePath } from './site-paths';
 import { showcaseExamples } from './showcase-data';
 import type { ConformanceData } from './conformance-data';
 import type { PerformanceData } from './performance-data';
@@ -22,7 +23,7 @@ import {
     createApiSearchIndex,
     loadApiReferenceCatalog
 } from './api-reference';
-import { apiOutputPath, apiSearchOutputPath } from './site-paths';
+import type { ApiReferenceCatalog, ApiReferencePage } from './api-reference';
 
 function fail(message: string): never {
     throw new Error('Static site generation failed: ' + message);
@@ -128,9 +129,8 @@ export function validateDocument(html: string, locale: Locale, page: PageKind,
     }
 }
 
-export function validateDocumentationDocument(html: string, article: LoadedDocumentationArticle,
+export function validateDocumentationDocument(html: string, route: string, page: 'docs' | 'api',
     browserAssets: BrowserAssets): void {
-    const route = docsRoutePath(article.metadata.slug);
     const required = [
         '<html lang="en">',
         `<link rel="canonical" href="${siteOrigin}${route}">`,
@@ -141,6 +141,7 @@ export function validateDocumentationDocument(html: string, article: LoadedDocum
         'data-docs-sidebar',
         'data-docs-outline'
     ];
+    if (page === 'api') required.push('data-api-search', '@sharpts/gui');
     for (const marker of required) {
         if (html.indexOf(marker) < 0)
             fail('missing ' + marker + ' from documentation route ' + route);
@@ -151,35 +152,15 @@ export function validateDocumentationDocument(html: string, article: LoadedDocum
         fail('documentation contains an internal SharpTS function representation at ' + route);
 }
 
-export function validateApiReferenceDocument(html: string, page: any,
-    browserAssets: BrowserAssets): void {
-    const required = [
-        '<html lang="en">',
-        `<link rel="canonical" href="${siteOrigin}${page.route}">`,
-        `href="/css/${browserAssets.siteStyle}"`,
-        `href="/assets/browser/${browserAssets.style}"`,
-        `src="/assets/browser/${browserAssets.docsScript}"`,
-        'src="/img/sharpts-logo.png"',
-        'data-docs-sidebar',
-        'data-docs-outline',
-        'data-api-search',
-        '@sharpts/gui'
-    ];
-    for (const marker of required)
-        if (html.indexOf(marker) < 0) fail('missing ' + marker + ' from API reference route ' + page.route);
-    if (html.indexOf('rel="alternate" hreflang=') >= 0)
-        fail('English-only API reference must not emit translated alternates for ' + page.route);
-    if (html.indexOf('&lt;arrow fn&gt;') >= 0 || html.indexOf('<arrow fn>') >= 0)
-        fail('API reference contains an internal SharpTS function representation at ' + page.route);
-}
-
 export function buildSite(renderDocument: (locale: Locale, page: PageKind,
     browserAssets: BrowserAssets) => string,
     renderDocumentationDocument: (locale: Locale, article: LoadedDocumentationArticle, documentation: LoadedDocumentation,
         browserAssets: BrowserAssets) => string,
-    renderApiReferenceDocument: any,
+    renderApiReferenceDocument: (locale: Locale, page: ApiReferencePage, catalog: ApiReferenceCatalog,
+        documentation: LoadedDocumentation, browserAssets: BrowserAssets) => string,
     conformance: ConformanceData,
-    performance: PerformanceData): void {
+    performance: PerformanceData,
+    sharpTsSource: SharpTsSourceIdentity): void {
     const paths = loadSitePaths();
     ensureDirectory(paths.outputRoot);
     copyTree(paths.staticRoot, paths.outputRoot);
@@ -195,9 +176,12 @@ export function buildSite(renderDocument: (locale: Locale, page: PageKind,
     const stylesheet = buildStyles(paths.stylesRoot, paths.outputRoot);
     const browserAssets = loadBrowserAssets(paths.browserRoot, stylesheet.file);
     const apiCatalog = loadApiReferenceCatalog(paths.apiCatalog);
+    if (apiCatalog.package.revision !== sharpTsSource.revision ||
+        apiCatalog.package.releaseVersion !== sharpTsSource.releaseVersion)
+        fail('API catalog and SharpTS source pin disagree');
     const apiPages = apiReferencePages(apiCatalog);
     const documentation = loadDocumentation(paths.repoRoot, paths.docsRoot,
-        apiPages.map(page => page.route));
+        apiPages.map(page => page.route), sharpTsSource);
 
     const routes: GeneratedRoute[] = [];
     for (const culture of cultures) {
@@ -219,7 +203,7 @@ export function buildSite(renderDocument: (locale: Locale, page: PageKind,
     const documentationLocale = loadLocale(paths.localeRoot, cultures[0]);
     for (const article of documentation.published) {
         const html = renderDocumentationDocument(documentationLocale, article, documentation, browserAssets);
-        validateDocumentationDocument(html, article, browserAssets);
+        validateDocumentationDocument(html, docsRoutePath(article.metadata.slug), 'docs', browserAssets);
         const destination = docsOutputPath(paths.outputRoot, article.metadata.slug);
         writeText(destination, html);
         routes.push({
@@ -233,7 +217,7 @@ export function buildSite(renderDocument: (locale: Locale, page: PageKind,
 
     for (const page of apiPages) {
         const html = renderApiReferenceDocument(documentationLocale, page, apiCatalog, documentation, browserAssets);
-        validateApiReferenceDocument(html, page, browserAssets);
+        validateDocumentationDocument(html, page.route, 'api', browserAssets);
         const destination = apiOutputPath(paths.outputRoot, page.route);
         writeText(destination, html);
         routes.push({

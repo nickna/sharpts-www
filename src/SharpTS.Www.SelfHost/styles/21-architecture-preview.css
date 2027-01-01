@@ -1,62 +1,84 @@
 .arch-preview {
-    max-width: 760px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 2rem;
+    align-items: flex-start;
+    gap: 2.5rem;
 }
 
 .arch-preview__flow {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem 0.625rem;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 1.5rem;
+    background: var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 16px 16px 0 rgba(20, 33, 43, 0.18);
 }
 
 .arch-preview__node {
-    padding: 0.4rem 0.85rem;
-    font-size: 0.8125rem;
+    padding: 0.7rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 600;
-    color: var(--text-primary);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-default);
-    border-radius: 999px;
+    color: #e8eef2;
+    border: 1px solid #435665;
+    border-radius: 2px;
     white-space: nowrap;
 }
 
 .arch-preview__node--accent {
-    border-color: var(--accent-ts);
-    box-shadow: var(--shadow-glow-ts);
+    color: #9bc8ff;
+    border-color: #6baeff;
 }
 
 .arch-preview__node--interpret {
-    border-color: var(--accent-green);
+    color: #8ee0b8;
+    border-color: #4da97c;
 }
 
 .arch-preview__node--compile {
-    border-color: var(--accent-csharp);
+    color: #d6acec;
+    border-color: #a26bc1;
 }
 
 .arch-preview__sep {
-    color: var(--text-tertiary);
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    color: #ffd078;
+    font-family: var(--font-mono);
     font-size: 0.9rem;
+    font-weight: 800;
     user-select: none;
 }
 
-.arch-preview__sep--or {
-    color: var(--text-secondary);
-    font-weight: 600;
+.arch-preview__cta {
+    background: #ffd078;
+    color: var(--ink);
+    box-shadow: none;
 }
 
-.arch-preview__cta {
-    text-decoration: none;
+.arch-preview__cta:hover {
+    background: var(--bg-elevated);
+    color: var(--ink);
 }
 
 @media (max-width: 768px) {
+    .arch-preview__flow {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 1rem;
+    }
+
     .arch-preview__node {
-        font-size: 0.75rem;
-        padding: 0.35rem 0.7rem;
+        text-align: center;
+    }
+
+    .arch-preview__sep {
+        min-height: 28px;
+        transform: rotate(90deg);
     }
 }

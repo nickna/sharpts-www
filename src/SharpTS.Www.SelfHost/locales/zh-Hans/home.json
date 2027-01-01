@@ -131,6 +131,9 @@
     }
   },
   "playground": {
+    "presetsUnavailable": "预设暂不可用。",
+    "retryPresets": "重试",
+    "editorLabel": "TypeScript 源代码编辑器",
     "title": "交互式演练场",
     "subtitle": "编写 TypeScript 并在 .NET 上运行 —— 就在你的浏览器中",
     "selectPreset": "选择一个预设……",

@@ -1,3 +1,6 @@
+import { formatMessage } from '../../SharpTS.Www.Shared/message-format';
+import { initializeNavigation } from './navigation-copy';
+
 type ConformanceStatus = 'all' | 'passing' | 'partial' | 'zero' | 'no-eligible';
 type Test262Mode = 'compare' | 'interpreted' | 'compiled';
 
@@ -115,6 +118,7 @@ export function initializeConformanceExplorer(doc: Document = document, win: Win
     if (!root || root.classList.contains('conformance-explorer--enhanced'))
         return;
 
+    initializeNavigation(doc, win);
     root.classList.add('conformance-explorer--enhanced');
     root.querySelectorAll<HTMLElement>('[data-conformance-controls], [data-conformance-suite-controls]')
         .forEach(control => { control.hidden = false; });
@@ -201,4 +205,3 @@ export function initializeConformanceExplorer(doc: Document = document, win: Win
 
     apply();
 }
-import { formatMessage } from '../../SharpTS.Www.Shared/message-format';

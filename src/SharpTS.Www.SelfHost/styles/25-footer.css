@@ -1,13 +1,13 @@
 .footer {
     position: relative;
     padding: 0 2rem 2rem;
-    background: var(--bg-secondary);
+    background: var(--ink);
+    color: #e8eef2;
 }
 
 .footer__gradient-border {
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent-ts), var(--accent-csharp), transparent);
-    opacity: 0.6;
+    height: 8px;
+    background: linear-gradient(90deg, var(--accent-ts) 0 45%, var(--accent-amber) 45% 55%, var(--accent-csharp) 55% 100%);
 }
 
 .footer__inner {
@@ -47,13 +47,13 @@
 .footer__logo-name {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--text-primary);
+    color: #f4f7f9;
     letter-spacing: -0.02em;
 }
 
 .footer__tagline {
     font-size: 0.875rem;
-    color: var(--text-secondary);
+    color: #9eacb6;
     line-height: 1.6;
     max-width: 300px;
 }
@@ -72,17 +72,17 @@
     padding: 0.25rem 0.625rem;
     font-size: 0.6875rem;
     font-weight: 500;
-    color: var(--text-secondary);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-muted);
+    color: #9eacb6;
+    background: #1c2a35;
+    border: 1px solid #344754;
     border-radius: 6px;
     transition: all var(--transition-fast);
 }
 
 .footer__tech-badge:hover {
     color: var(--text-secondary);
-    border-color: var(--border-default);
-    background: rgba(255, 255, 255, 0.05);
+    border-color: #526878;
+    background: #263744;
 }
 
 .footer__links {
@@ -102,13 +102,13 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-primary);
+    color: #f4f7f9;
     margin-bottom: 0.25rem;
 }
 
 .footer__col a {
     font-size: 0.8125rem;
-    color: var(--text-secondary);
+    color: #9eacb6;
     transition: color var(--transition-fast);
 }
 
@@ -121,13 +121,13 @@
     align-items: center;
     justify-content: space-between;
     padding-top: 2rem;
-    border-top: 1px solid var(--border-muted);
+    border-top: 1px solid #344754;
     font-size: 0.8125rem;
-    color: var(--text-secondary);
+    color: #9eacb6;
 }
 
 .footer__bottom a {
-    color: var(--text-secondary);
+    color: #9eacb6;
 }
 
 .footer__bottom a:hover {

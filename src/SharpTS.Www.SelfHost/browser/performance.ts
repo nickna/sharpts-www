@@ -1,8 +1,9 @@
+import { classifyRelativeSpeed, formatRatio, ratioPosition, speedRatio } from '../../SharpTS.Www.Shared/performance';
+import type { RuntimeValue } from '../../SharpTS.Www.Shared/performance';
 import { initializeNavigation } from './navigation-copy';
 
 type Implementation = 'compiled' | 'interpreter';
 type Reference = 'node' | 'bun';
-type ComparisonClass = 'faster' | 'nearParity' | 'behind';
 
 export interface PerformanceExplorerState {
     query: string;
@@ -10,11 +11,6 @@ export interface PerformanceExplorerState {
     reference: Reference;
     family: string;
     size: string;
-}
-
-interface RuntimeValue {
-    status: 'measured' | 'missing';
-    mean?: number;
 }
 
 const implementations: Implementation[] = ['compiled', 'interpreter'];
@@ -49,21 +45,6 @@ export function updatePerformanceUrl(win: Window, state: PerformanceExplorerStat
     win.history.replaceState(win.history.state, '', url);
 }
 
-function classify(ratio: number): ComparisonClass {
-    if (ratio > 1.05) return 'faster';
-    if (ratio < 0.95) return 'behind';
-    return 'nearParity';
-}
-
-function ratioPosition(ratio: number): number {
-    return Math.max(0, Math.min(100, 50 + Math.log2(ratio) * 12.5));
-}
-
-function formatRatio(ratio: number): string {
-    const digits = ratio >= 10 ? 1 : 2;
-    return ratio.toFixed(digits).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1') + '×';
-}
-
 function runtimeValues(row: HTMLElement): Record<string, RuntimeValue> {
     try {
         const result = JSON.parse(row.dataset.runtimes || '{}') as Record<string, RuntimeValue>;
@@ -75,14 +56,7 @@ function runtimeValues(row: HTMLElement): Record<string, RuntimeValue> {
 
 function rowRatio(row: HTMLElement, state: PerformanceExplorerState): number | null {
     const values = runtimeValues(row);
-    const implementation = values[state.implementation];
-    const reference = values[state.reference];
-    if (implementation?.status !== 'measured' || reference?.status !== 'measured' ||
-        !implementation.mean || !reference.mean)
-        return null;
-    return row.dataset.direction === 'higherIsBetter'
-        ? implementation.mean / reference.mean
-        : reference.mean / implementation.mean;
+    return speedRatio(values[state.implementation], values[state.reference], row.dataset.direction === 'higherIsBetter');
 }
 
 function setRatio(row: HTMLElement, ratio: number | null, root: HTMLElement): void {
@@ -106,7 +80,7 @@ function setRatio(row: HTMLElement, ratio: number | null, root: HTMLElement): vo
         return;
     }
     visual.querySelector<HTMLElement>('[data-performance-unavailable]')?.setAttribute('hidden', '');
-    const classification = classify(ratio);
+    const classification = classifyRelativeSpeed(ratio);
     row.classList.add('performance-case--' + classification);
     const ratioElement = visual.querySelector<HTMLElement>('.performance-ratio');
     if (!ratioElement) return;

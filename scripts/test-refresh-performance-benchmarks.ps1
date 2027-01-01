@@ -54,7 +54,7 @@ function Invoke-Refresh {
         try {
             $invocationParameters = @{
                 RepositoryRoot = $fixtureRoot
-                SkipVerification = $true
+                SkipVerification = '-Publish' -notin $Arguments -or '-SkipVerification' -in $Arguments
             }
             if ('-Latest' -in $Arguments) { $invocationParameters.Latest = $true }
             $tagIndex = [Array]::IndexOf($Arguments, '-Tag')
@@ -89,6 +89,9 @@ param([int]$Launches, [string]$OutputDirectory, [string]$RepositoryRoot)
 $ErrorActionPreference = 'Stop'
 $mode = $env:BENCHMARK_REFRESH_TEST_MODE
 if ($mode -eq 'runner-failure') { throw 'fixture runner failure' }
+if ($mode -eq 'change-input') {
+    [IO.File]::WriteAllText((Join-Path $RepositoryRoot '../../unrelated.txt'), "unexpected edit`n")
+}
 [IO.Directory]::CreateDirectory($OutputDirectory) | Out-Null
 if ($mode -eq 'missing-output') { return }
 if ($mode -eq 'invalid-json') {
@@ -118,12 +121,26 @@ $snapshot = [ordered]@{
         ) }
     }
     methodology = [ordered]@{
-        harnessVersion = if ($mode -eq 'unsupported-methodology') { 99 } else { 2 }
-        id = if ($mode -eq 'unsupported-methodology') { 'unsupported-v99' } else { 'performance-now-confirmed-probe-auto-batched-v2' }
+        harnessVersion = 4
+        id = 'performance-now-confirmed-batches-v4'
         timingScope = 'inProcessWorkload'
         clock = 'performance.now'
+        validation = [ordered]@{ mode = 'optionalExpectedNumericResult'; timing = 'beforeAndAfterSampling' }
+        sampling = [ordered]@{ reportedDecimalPlaces = 7 }
     }
     cases = @([ordered]@{ id = 'fixture/case?n=1'; runtimes = $runtimes })
+}
+switch ($mode) {
+    'legacy-methodology' {
+        $snapshot.methodology.harnessVersion = 2
+        $snapshot.methodology.id = 'performance-now-confirmed-probe-auto-batched-v2'
+        $snapshot.methodology.Remove('validation')
+        $snapshot.methodology.Remove('sampling')
+    }
+    'unsupported-methodology' { $snapshot.methodology.harnessVersion = 99 }
+    'mismatched-methodology' { $snapshot.methodology.harnessVersion = 3 }
+    'incorrect-validation' { $snapshot.methodology.validation.timing = 'duringSampling' }
+    'incorrect-precision' { $snapshot.methodology.sampling.reportedDecimalPlaces = 4 }
 }
 $json = $snapshot | ConvertTo-Json -Depth 12
 [IO.File]::WriteAllText((Join-Path $OutputDirectory 'snapshot.json'), $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
@@ -157,7 +174,12 @@ foreach ($item in $Path) {
     $siteSnapshot = Join-Path $fixtureRoot 'src/SharpTS.Www.SelfHost/site.snapshot.json'
     [IO.Directory]::CreateDirectory((Split-Path -Parent $siteSnapshot)) | Out-Null
     [IO.File]::WriteAllText($siteSnapshot, "{`"version`":2,`"files`":[]}`n", $utf8)
+    $stylesheet = 'src/SharpTS.Www.SelfHost/styles/01-app.css'
+    $stylesRoot = Split-Path -Parent (Join-Path $fixtureRoot $stylesheet)
+    [void][IO.Directory]::CreateDirectory($stylesRoot)
+    [IO.File]::WriteAllText((Join-Path $fixtureRoot $stylesheet), 'body { color: black }', $utf8)
     [IO.File]::WriteAllText((Join-Path $fixtureRoot 'unrelated.txt'), "clean unrelated file`n", $utf8)
+    [IO.File]::WriteAllText((Join-Path $fixtureRoot '.gitignore'), "artifacts/`n", $utf8)
 
     [void](Invoke-Git @('init', $fixtureRoot))
     [void](Invoke-Git @('-C', $fixtureRoot, 'config', 'core.autocrlf', 'false'))
@@ -186,13 +208,14 @@ foreach ($item in $Path) {
 
     $success = Invoke-Refresh 'success'
     Assert-True $success.Succeeded "Successful fixture refresh failed:`n$($success.Output)"
-    Assert-Contains $success.Output 'All performance benchmarks and verification checks passed' `
-        'Successful refresh did not report completion.'
+    Assert-Contains $success.Output 'Website verification was skipped' 'The skipped checks were not reported.'
+    Assert-True (-not $success.Output.Contains('verification checks passed')) 'Skipped checks were reported as passing.'
     Assert-True ((Get-Content -LiteralPath $canonicalSnapshot -Raw).Contains('fixture/case?n=1')) `
         'Successful refresh did not publish the candidate.'
 
     foreach ($failureMode in @('runner-failure', 'missing-output', 'invalid-json', 'validator-failure',
-        'staged-validator-failure', 'dirty-metadata', 'revision-mismatch', 'unsupported-methodology')) {
+        'staged-validator-failure', 'dirty-metadata', 'revision-mismatch', 'unsupported-methodology',
+        'mismatched-methodology', 'incorrect-validation', 'incorrect-precision')) {
         Reset-CanonicalSnapshot
         $before = [IO.File]::ReadAllBytes($canonicalSnapshot)
         $failure = Invoke-Refresh $failureMode
@@ -232,7 +255,24 @@ foreach ($item in $Path) {
     Assert-True ([IO.File]::ReadAllText($unrelatedPath).Contains('preserve this unrelated edit')) `
         'The refresh overwrote an unrelated website edit.'
     Reset-CanonicalSnapshot
+    $dirtyPublish = Invoke-Refresh 'success' @('-Publish')
+    Assert-True (-not $dirtyPublish.Succeeded) 'Publication accepted unrelated website changes.'
+    Assert-Contains $dirtyPublish.Output 'clean website checkout' 'Dirty inputs should prevent publication.'
     [void](Invoke-Git @('-C', $fixtureRoot, 'restore', '--source=HEAD', '--worktree', '--', 'unrelated.txt'))
+
+    foreach ($file in @($stylesheet, 'src/SharpTS.Www.SelfHost/styles/99-local.css')) {
+        $path = Join-Path $fixtureRoot $file
+        [IO.File]::WriteAllText($path, 'body { color: blue }', $utf8)
+        $withStyle = Invoke-Refresh 'success' @('-Publish')
+        Assert-True (-not $withStyle.Succeeded) "Publication accepted a local stylesheet at $file."
+        Assert-Contains $withStyle.Output 'clean website checkout' 'CSS affects the published snapshot.'
+        Assert-Contains ([IO.File]::ReadAllText($path)) 'blue' 'The refresh overwrote local CSS.'
+        if ($file -eq $stylesheet) {
+            [void](Invoke-Git @('-C', $fixtureRoot, 'restore', '--worktree', '--', $file))
+        } else {
+            [IO.File]::Delete($path)
+        }
+    }
 
     [IO.File]::WriteAllText((Join-Path $sharpTsRoot 'latest-source.txt'), "latest source`n", $utf8)
     [void](Invoke-Git @('-C', $sharpTsRoot, 'add', 'latest-source.txt'))
@@ -258,7 +298,7 @@ foreach ($item in $Path) {
         $canonicalRelative, 'sharpts-source.env'))
     [void](Invoke-Git @('-C', $sharpTsRoot, 'checkout', '--detach', $fixtureRevision))
 
-    $tagRefresh = Invoke-Refresh 'success' @('-Tag', 'v1.2.3')
+    $tagRefresh = Invoke-Refresh 'legacy-methodology' @('-Tag', 'v1.2.3')
     Assert-True $tagRefresh.Succeeded "Tagged-source refresh failed:`n$($tagRefresh.Output)"
     Assert-Contains ([IO.File]::ReadAllText($pinnedPath)) 'SHARPTS_RELEASE_VERSION=1.2.3' `
         'Tagged-source refresh did not set the release version.'
@@ -299,6 +339,16 @@ foreach ($item in $Path) {
 
     $fakeBin = Join-Path $scratch 'fake-bin'
     [IO.Directory]::CreateDirectory($fakeBin) | Out-Null
+    # Exercise the full verification and publication path without running the
+    # real website checks recursively. The script must target the fixture root.
+    $fakeNpm = Join-Path $fakeBin 'npm.cmd'
+    $fakeNpmSource = @'
+@echo off
+if not exist sharpts-source.env exit /b 4
+echo %2>>artifacts\npm.log
+exit /b 0
+'@
+    [IO.File]::WriteAllText($fakeNpm, $fakeNpmSource, $utf8)
     $fakeGh = Join-Path $fakeBin 'gh.cmd'
     $fakeGhSource = @'
 @echo off
@@ -312,6 +362,15 @@ exit /b 2
 '@
     [IO.File]::WriteAllText($fakeGh, $fakeGhSource, $utf8)
     if (-not $IsWindows) {
+        $fakeNpm = Join-Path $fakeBin 'npm'
+        $fakeNpmSource = @'
+#!/bin/sh
+test -f sharpts-source.env || exit 4
+echo "$2" >>artifacts/npm.log
+'@
+        [IO.File]::WriteAllText($fakeNpm, $fakeNpmSource.Replace("`r`n", "`n"), $utf8)
+        [IO.File]::SetUnixFileMode($fakeNpm,
+            [IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute)
         $fakeGh = Join-Path $fakeBin 'gh'
         $fakeGhSource = @'
 #!/bin/sh
@@ -331,6 +390,10 @@ exit 2
     $savedFakeGhMode = $env:BENCHMARK_REFRESH_FAKE_GH_MODE
     try {
         $env:PATH = "$fakeBin$([IO.Path]::PathSeparator)$savedPath"
+        $skipped = Invoke-Refresh 'success' @('-SkipVerification', '-Publish')
+        Assert-True (-not $skipped.Succeeded) 'An unverified run was eligible for publication.'
+        Assert-Contains $skipped.Output 'requires -NoPublish' 'Skipped verification should prevent publication.'
+
         $env:BENCHMARK_REFRESH_FAKE_GH_MODE = 'auth-failure'
         $authFailure = Invoke-Refresh 'success' @('-Publish')
         Assert-True (-not $authFailure.Succeeded) 'Failed GitHub authentication was accepted.'
@@ -342,12 +405,33 @@ exit 2
         Reset-CanonicalSnapshot
 
         $env:BENCHMARK_REFRESH_FAKE_GH_MODE = ''
+        [void](Invoke-Git @('-C', $fixtureRoot, 'switch', '-c', 'unrelated-feature'))
+        [IO.File]::WriteAllText($unrelatedPath, "feature change`n", $utf8)
+        [void](Invoke-Git @('-C', $fixtureRoot, 'commit', '-am', 'unrelated change'))
+        $feature = Invoke-Refresh 'success' @('-Publish')
+        Assert-True (-not $feature.Succeeded) 'A feature branch was eligible for benchmark publication.'
+        Assert-Contains $feature.Output 'match origin/main' 'The refresh did not check the requested base.'
+        Reset-CanonicalSnapshot
+        [void](Invoke-Git @('-C', $fixtureRoot, 'switch', 'main'))
+
+        $lateEdit = Invoke-Refresh 'change-input' @('-Publish')
+        Assert-True (-not $lateEdit.Succeeded) 'An edit during the refresh was eligible for publication.'
+        Assert-Contains $lateEdit.Output 'inputs changed' 'The refresh did not recheck the website inputs.'
+        Assert-Contains ([IO.File]::ReadAllText($unrelatedPath)) 'unexpected edit' 'The refresh overwrote a late edit.'
+        Reset-CanonicalSnapshot
+        [void](Invoke-Git @('-C', $fixtureRoot, 'restore', '--worktree', '--', 'unrelated.txt'))
+        $remoteRefs = @(Invoke-Git @('--git-dir', $websiteRemote, 'branch', '--list', 'codex/*'))
+        Assert-True ($remoteRefs.Count -eq 0) 'A failed publication pushed a branch.'
+
         $published = Invoke-Refresh 'success' @('-Publish')
     } finally {
         $env:PATH = $savedPath
         $env:BENCHMARK_REFRESH_FAKE_GH_MODE = $savedFakeGhMode
     }
     Assert-True $published.Succeeded "Fixture PR publication failed:`n$($published.Output)"
+    $checks = @(Get-Content -LiteralPath (Join-Path $fixtureRoot 'artifacts/npm.log') -Tail 5)
+    Assert-True (($checks -join ',') -ceq 'build:self-host,snapshot:update,verify,test:generated,test:browser-bundle') `
+        "The publication workflow skipped website checks: $checks"
     Assert-Contains $published.Output 'https://github.example/fixture/pull/1' `
         'Successful publication did not report the pull-request URL.'
     $publishedBranch = ([string]@(Invoke-Git @('-C', $fixtureRoot, 'branch', '--show-current'))[-1]).Trim()
@@ -356,6 +440,11 @@ exit 2
     $remoteBranch = Invoke-Git @('--git-dir', $websiteRemote, 'rev-parse', "refs/heads/$publishedBranch")
     $remoteRevision = ([string]@($remoteBranch)[-1]).Trim()
     Assert-True ($remoteRevision -match '^[0-9a-f]{40}$') 'Publication did not push the benchmark branch.'
+    $parent = Invoke-Git @('--git-dir', $websiteRemote, 'rev-parse', "$remoteRevision^")
+    $base = Invoke-Git @('--git-dir', $websiteRemote, 'rev-parse', 'refs/heads/main')
+    Assert-True ($parent -ceq $base) 'The published commit has the wrong base.'
+    $changed = @(Invoke-Git @('--git-dir', $websiteRemote, 'diff', '--name-only', $base, $remoteRevision))
+    Assert-True (($changed -join ',') -ceq $canonicalRelative) "Unexpected published files: $changed"
 
     Write-Host 'Performance benchmark refresh tests passed.'
 } finally {

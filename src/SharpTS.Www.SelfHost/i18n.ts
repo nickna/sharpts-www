@@ -100,3 +100,16 @@ export { formatMessage };
 export function tf(locale: Locale, key: string, values: MessageValues): string {
     return formatMessage(t(locale, key), values);
 }
+
+function messageKey(key: string): string {
+    const parts = key.split('_');
+    if (parts[0] === 'Nav') parts[0] = 'Navigation';
+    if (parts[0] === 'Meta') parts[0] = 'Metadata';
+    return parts.map(part => part === 'ILCompiler'
+        ? 'ilCompiler'
+        : part.charAt(0).toLowerCase() + part.slice(1)).join('.');
+}
+
+export function sectionMessage(locale: Locale, section: string, key: string): string {
+    return t(locale, section + '.' + messageKey(key));
+}
