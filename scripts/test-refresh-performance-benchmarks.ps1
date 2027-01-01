@@ -369,8 +369,6 @@ test -f sharpts-source.env || exit 4
 echo "$2" >>artifacts/npm.log
 '@
         [IO.File]::WriteAllText($fakeNpm, $fakeNpmSource.Replace("`r`n", "`n"), $utf8)
-        [IO.File]::SetUnixFileMode($fakeNpm,
-            [IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute)
         $fakeGh = Join-Path $fakeBin 'gh'
         $fakeGhSource = @'
 #!/bin/sh
@@ -382,9 +380,9 @@ if [ "$1" = "pr" ]; then
 fi
 exit 2
 '@
-        [IO.File]::WriteAllText($fakeGh, $fakeGhSource, $utf8)
-        [IO.File]::SetUnixFileMode($fakeGh,
-            [IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute)
+        [IO.File]::WriteAllText($fakeGh, $fakeGhSource.Replace("`r`n", "`n"), $utf8)
+        & chmod 700 $fakeNpm $fakeGh
+        Assert-True ($LASTEXITCODE -eq 0) 'Could not make the Unix npm and gh fixtures executable.'
     }
     $savedPath = $env:PATH
     $savedFakeGhMode = $env:BENCHMARK_REFRESH_FAKE_GH_MODE

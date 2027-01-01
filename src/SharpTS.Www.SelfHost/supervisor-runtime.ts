@@ -194,9 +194,14 @@ export function createSupervisor(config: SupervisorConfig,
             if (injectedSpawnWorker) {
                 child = injectedSpawnWorker(config.workerPath, workerDirectory(config.workerPath));
             } else {
+                const env: { [key: string]: string } = {
+                    DOTNET_ENVIRONMENT: process.env.DOTNET_ENVIRONMENT || 'Production'
+                };
+                // The container runs the net10.0 worker on .NET 11. Keep the environment allowlist narrow.
+                if (process.env.DOTNET_ROLL_FORWARD === 'Major') env.DOTNET_ROLL_FORWARD = 'Major';
                 child = spawn(config.workerPath, [], {
                     cwd: workerDirectory(config.workerPath),
-                    env: { DOTNET_ENVIRONMENT: process.env.DOTNET_ENVIRONMENT || 'Production' },
+                    env,
                     stdio: 'pipe'
                 });
             }

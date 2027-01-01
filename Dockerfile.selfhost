@@ -29,8 +29,12 @@ RUN set -eu; \
     test "$(git -C lib/SharpTS rev-parse HEAD)" = "$SHARPTS_SOURCE_REVISION"; \
     node tools/api-docs/generate-api-reference.mjs
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
+
+# The SDK builds net10.0, but running the pinned SharpTS compiler also needs
+# its target runtime. Keep it in the build stage for compilation and site generation.
+COPY --from=mcr.microsoft.com/dotnet/runtime:10.0 /usr/share/dotnet/shared/Microsoft.NETCore.App/ /usr/share/dotnet/shared/Microsoft.NETCore.App/
 
 COPY . .
 COPY --from=browser-build /browser-assets /browser-assets
@@ -105,7 +109,7 @@ COPY scripts/precompress.mjs scripts/
 COPY --from=build /app /app
 RUN node scripts/precompress.mjs /app/public
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/runtime:11.0 AS runtime
 WORKDIR /app
 
 LABEL org.opencontainers.image.source="https://github.com/nickna/sharpts-www" \
@@ -114,6 +118,8 @@ LABEL org.opencontainers.image.source="https://github.com/nickna/sharpts-www" \
 
 COPY --from=compressed /app/ ./
 
+# SharpTS emits net10.0 applications. Allow the host and isolated worker to use .NET 11.
+ENV DOTNET_ROLL_FORWARD=Major
 ENV SHARPTS_WWW_HOST=0.0.0.0
 ENV SHARPTS_WWW_WORKER_PATH=/app/worker/SharpTS.Www.Worker
 ENV SHARPTS_WWW_REQUIRE_RSS_MONITORING=true

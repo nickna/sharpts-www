@@ -3,63 +3,63 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "8051fe84074dbb3513446259ec660293a69be3a2fb6a98875dd235752951d6c0"
+      "sha256": "18a546c34b1c9e24bf63872b31dddd74a3529eb4d839fb4ae78ac5ab88c5d6c4"
     },
     {
       "path": "conformance/index.html",
-      "sha256": "ba1d5ffc36b48426a1f1918d295b92e51779ffe72cbaac1ea3a7cdd9af8ad185"
+      "sha256": "59aafeb77979e8fca7c01881d29f152cbde532ddcac54de0f2fb7694f65c3949"
     },
     {
       "path": "performance/index.html",
-      "sha256": "5fe15645b3c4c1a98eb4d93f4a883277d0cf9e7d932bbd2b4a08f18df482925b"
+      "sha256": "7163eb5c7b0edbb8bd93dbc2d6590a26c9310bb43fef50549e34d6f861547c57"
     },
     {
       "path": "zh-Hans/index.html",
-      "sha256": "0d8fba83b07239752a0efbb36fbe1460880985dccf3e30825d33bd8ea16bcaac"
+      "sha256": "05923ce21f6ee2385f8b1fe2523f96daac2fa7e8b2297543130923ba7d93e17f"
     },
     {
       "path": "zh-Hans/conformance/index.html",
-      "sha256": "96c30707f9b03fc1c5b2c90510ace0c84d4654dc65bfb2bae501a6aa2821892d"
+      "sha256": "634af233b79ab3df54c5f059db45c4eaf29ce421f00b418ae22cde8e30c85579"
     },
     {
       "path": "zh-Hans/performance/index.html",
-      "sha256": "85968329f136f49f3b33bb6b384c8308e76210c14b57f8f818474d917500a483"
+      "sha256": "d4927ffebe86d6c23f8e8c0886289d2cdb178a8fd650041d660b7b81133490c3"
     },
     {
       "path": "fr/index.html",
-      "sha256": "fe2a414853833deffbdab5664d072477f338b93295cbe35d285e15317d80e987"
+      "sha256": "cc1a81549c3b62770afd729681d02396e0221733c4617d4f90083ce9b1aad198"
     },
     {
       "path": "fr/conformance/index.html",
-      "sha256": "a51d6b8f6b92320663513a2963f02d2f95e92ea7f79851bea04f53294ab17439"
+      "sha256": "90c83a60343da207d63171e9c64b4509d7f8120ba0a966cafb53dbca923f03ad"
     },
     {
       "path": "fr/performance/index.html",
-      "sha256": "bceadc9f41ddde647609460a009c9acf720b6c0e97e216e004c74c987ef7fca5"
+      "sha256": "992021c0bc721e4c0e79a717470f8e248d2c1ebcae19282ca1a2c33dae0de7ff"
     },
     {
       "path": "es/index.html",
-      "sha256": "5674b14b4ee76a9b0aa56ff75f55f175d7ae192266271cf8069b82c3889cdb67"
+      "sha256": "92ab6de5ac3084eea76dfcf0affc90c23ba3aa220ffde2ed16e0869f2f7c0ade"
     },
     {
       "path": "es/conformance/index.html",
-      "sha256": "d4351ded8d3150d1e940afcf5765e8b197e22ebd5e884319eea6064b92168e89"
+      "sha256": "d2e44139ef9d5af58b9e99b774fe1010224fccd24880643fa62aec46a83aa602"
     },
     {
       "path": "es/performance/index.html",
-      "sha256": "1c0cac1e36b45577d7eb73242101a1ac0e521e87aa0393f4091f280c83c8551e"
+      "sha256": "c9f1a590b265aef7c6c7c80009d2d663fbd2e33cd73d810356ffced36d70adcb"
     },
     {
       "path": "de/index.html",
-      "sha256": "7facb3fba845d066ff76b414a27473f8650024160cc85a2971ecb5208e2d17d0"
+      "sha256": "bb160c5c0db14f3d3d4fa5c465cf2379148277b27d7e79858306826cfbe05247"
     },
     {
       "path": "de/conformance/index.html",
-      "sha256": "299b3aeb3d97f20be1464872df6dca1ac3a7dbc468b7ec3a1710d653c83a6f3a"
+      "sha256": "c7c4ed5d1548e46ff56a5d4fc509fc41a8f080d8290546ec8aec5abb3be52c2d"
     },
     {
       "path": "de/performance/index.html",
-      "sha256": "0530d476a7daecb889227951c55a7e8ac0a7aeea0f51b7f74fe1f8e226df017b"
+      "sha256": "68d1e0ba5963d08ba66cf06f85050960d76eb53d1a8a9c23fd59691f8936ecc8"
     },
     {
       "path": "docs/index.html",
